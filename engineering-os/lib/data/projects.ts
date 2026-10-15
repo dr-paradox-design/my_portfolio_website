@@ -663,96 +663,126 @@ export const projectDetails: ProjectDetail[] = [
   {
     slug: "pipelined-risc-v",
     domainTags: ["Digital Design", "Computer Architecture", "RTL Verification"],
+    /* Rewritten 2026-10-15 against the RTL, the commit messages and a fresh
+       run of both regressions (pipeline 73/73, single-cycle 26/26). The repo's
+       README lags its own code: it still describes the `.zero(1'b1)` trick,
+       the 12-instruction subset, and an unchecked jal/lb roadmap item. So it
+       is not the source of truth for this entry right now. Not claimed:
+       "full RV32I". fence, ecall and ebreak are not implemented. */
     executiveSummary:
-      "A from-scratch RV32I processor core in Verilog, built deliberately in two stages: first a working Harris & Harris-style single-cycle datapath, then a 5-stage pipeline (IF-ID-EX-MEM-WB) cut from that same datapath by inserting pipeline registers between its stages. Both cores pass the same 12-check self-checking regression — they differ in schedule, not in what the program computes. The pipeline currently has no forwarding, hazard detection, or flush logic; every hazard is scheduled by hand in the test program, which is a deliberate sequencing choice, not an oversight.",
+      "A from-scratch RV32I processor core in Verilog, built in two stages: first a Harris & Harris-style single-cycle datapath, then a 5-stage pipeline (IF-ID-EX-MEM-WB) cut from that same datapath. The pipeline resolves every hazard in hardware — EX/MEM and MEM/WB forwarding, a decode write-through bypass, load-use stalling and branch flushing — so the test program runs with zero NOPs. Both cores execute the RV32I integer ALU, branch, jump, upper-immediate and byte/halfword load-store instructions, checked by self-checking regressions of 73 assertions (pipeline) and 26 (single-cycle).",
     problemAndRequirements:
-      "The goal was to understand pipelining by building it, not by reading about it: take a functionally-correct single-cycle RV32I core and turn it into a 5-stage pipeline without changing a single line of the functional units it's built from, so that any bug introduced while pipelining is provably a pipelining bug and not a datapath bug. Both cores need to support the same instruction subset (R-type arithmetic, addi, lw, sw, beq) and pass the same assertions, so the pipeline is checked against the single-cycle core's own behavior rather than an external reference.",
+      "The goal was to understand pipelining by building it, not by reading about it: take a functionally-correct single-cycle RV32I core and turn it into a 5-stage pipeline built from the same functional units, so that a bug introduced while pipelining is provably a pipelining bug and not a datapath bug. Both cores share one set of functional units and are checked against the same architectural results, so the pipeline is verified against the single-cycle core's own behaviour rather than an external reference. Every hazard feature had a falsifiable definition of done: it deletes specific NOPs from the test program while the assertions keep passing.",
     systemArchitecture:
-      "The single-cycle datapath (`single_core/`) is Harris & Harris-style: PC, PC+4 and branch adders, instruction memory, a 32x32 register file, sign extension, an ALU, data memory, and a control unit split into a main decoder and an ALU decoder. The pipeline (`src/`) reuses every one of those modules unmodified and separates five stage modules (Fetch, Decode, Execute, Memory, Writeback) with four pipeline registers (IF/ID, ID/EX, EX/MEM, MEM/WB). Every signal carries a stage-suffix letter (F/D/E/M/W), so a value's name changes the moment it crosses a pipeline register — RD2E and RD2M are the same wire one cycle apart. Two paths run backwards against the pipeline's forward flow: the branch decision (resolved in EX, needed in IF) and the register writeback (committed in WB, needed in ID) — and because neither has hardware support yet, both costs are currently paid in software as NOPs in the test program.",
+      "The single-cycle datapath (`single_core/`) holds the shared functional units: PC, instruction memory, a 32x32 register file, sign extension, ALU, a shared `Branch_Condition` unit, a shared `Load_Store_Unit`, data memory with per-byte write enables, and a control unit split into a main decoder and an ALU decoder. The pipeline (`src/`) reuses those units and separates five stage modules with four pipeline registers (IF/ID, ID/EX, EX/MEM, MEM/WB). Every signal carries a stage-suffix letter (F/D/E/M/W), so a value's name changes the moment it crosses a pipeline register. A forwarding unit in EX takes results from MEM and WB; a separate hazard unit beside the pipeline detects load-use pairs and drives stall and flush. Branches and jumps resolve in EX, and a taken one flushes the two wrong-path instructions behind it.",
     technicalDecisions: [
       {
-        title: "Single-cycle modules frozen and reused unmodified for the pipeline",
+        title: "One set of functional units, shared by both cores",
         decision:
-          "Build the pipeline's five stage modules entirely out of the existing single-cycle modules (ALU, register file, control unit, decoders, memories), without editing a single line of them.",
+          "Build the pipeline's stage modules out of the single-cycle core's own modules rather than forking pipeline-specific copies. The register file and PC stay frozen; when the ALU, decoders or memory needed to grow, the change went into the shared module and both cores picked it up.",
         alternativesConsidered:
-          "Writing pipeline-specific versions of the datapath modules, or refactoring them as the pipeline was built.",
+          "Writing pipeline-specific versions of the datapath modules, or letting the two cores diverge as features were added.",
         reasoning:
-          "Pipelining a processor doesn't change its functional units, it puts registers between them. Keeping the single-cycle modules frozen means any pipeline failure is provably a pipelining bug rather than a reintroduced functional bug, which matters a lot when the two cores are being cross-checked against each other.",
+          "Pipelining doesn't change a processor's functional units, it puts registers between them. Sharing them means the two cores can be cross-checked against each other, and any disagreement points at pipelining rather than at a functional unit that drifted between copies.",
       },
       {
         title: "Software-scheduled NOPs before any hazard hardware",
         decision:
-          "Get the four pipeline registers and both backward paths working first, with every data and control hazard scheduled by hand as NOPs in the test program, before writing any forwarding, hazard-detection, or flush logic.",
+          "Get the four pipeline registers and both backward paths working first, with every hazard scheduled by hand as NOPs, then add forwarding, the load-use stall and branch flush one at a time — each one judged by which NOPs it lets the program delete.",
         alternativesConsidered:
-          "Building the hazard-detection unit, forwarding paths, and branch-flush logic as part of the same pass that added the pipeline registers.",
+          "Building the hazard-detection unit, forwarding paths and branch-flush logic in the same pass that added the pipeline registers.",
         reasoning:
-          "A fully software-scheduled pipeline has a completely predictable, hand-derivable timing model, which makes it possible to verify the pipeline registers and backward paths are wired correctly in isolation. Forwarding and flushing are additive on top of that once it is proven right — building them at the same time would have made a register-boundary bug and a hazard-logic bug indistinguishable.",
+          "A fully software-scheduled pipeline has a hand-derivable timing model, so the registers and backward paths could be proven right in isolation. Adding hazard hardware on top of a known-good base kept a register-boundary bug and a hazard-logic bug distinguishable. Forwarding went first because it removed the most NOPs for the least logic.",
       },
       {
-        title: "Branch target computed in EX, not IF or ID",
+        title: "Distance-3 hazard closed in decode, not in the register file",
         decision:
-          "Move the branch-target adder from fetch (where the single-cycle core has it) into the execute stage, alongside the branch decision itself.",
+          "Reproduce write-first, read-second register-file behaviour as a combinational write-through bypass in `Decode_Cycle.v`, instead of editing the shared register file.",
         alternativesConsidered:
-          "Keeping the branch adder in IF or ID and forwarding just the resolved target back to fetch separately from the decision.",
+          "The textbook fix: a register file that writes in the first half of the clock and reads in the second.",
         reasoning:
-          "The branch target needs the sign-extended immediate, which doesn't exist until decode, and the branch decision needs the ALU comparison, which doesn't exist until execute. Computing both in EX means only one backward bundle (target and decision together) has to route up to fetch, instead of two separate backward paths.",
+          "Forwarding reaches back two instructions and an ordinary register read is only safe from four back. At exactly three, the producer writes on the same edge the consumer latches its operands, so the consumer reads a stale value. The half-cycle register file would have meant changing the frozen shared module; the bypass gives the same result with no change to shared code.",
       },
       {
-        title: "Control unit reused via a tied-high zero input, not rewritten per stage",
+        title: "Branch condition moved out of the decoder entirely",
         decision:
-          "Instantiate the unmodified single-cycle `Control_Unit_Top` with its `zero` port tied to `1'b1`, so it emits the raw branch-opcode bit, then complete the actual branch test in EX as `PCSrcE = BranchE & ZeroE` once the real zero flag exists.",
+          "Strip the zero-flag input from the main decoder so it emits only a raw branch bit, and evaluate the condition in a shared `Branch_Condition` module from funct3 plus the ALU flags, in whichever stage holds those flags (EX in the pipeline).",
         alternativesConsidered:
-          "Writing a pipeline-specific decoder that splits branch-condition logic across stages explicitly.",
+          "The earlier workaround: keep the decoder's zero input and tie it high in the pipeline (`x & 1 == x`) so it passed through the opcode bit, then redo the AND in EX.",
         reasoning:
-          "This keeps the single-cycle control unit frozen (consistent with the first decision) while correctly relocating the zero-flag test to the stage where the flag is actually computed. It reads the same as the single-cycle core's old genuine bug — zero hardcoded to a constant — so it's called out explicitly in the RTL comments to distinguish deliberate reuse from a regression.",
+          "The workaround worked for beq but papered over a layering mistake — a decoder in ID cannot compute a decision that depends on a flag produced in EX. Moving the decision out properly is what made bne, blt, bge, bltu and bgeu possible.",
+      },
+      {
+        title: "Jumps reuse the branch flush; the link value rides the ALU result",
+        decision:
+          "OR jal/jalr into the existing taken-branch signal so the branch flush clears their two wrong-path slots, and substitute PC+4 for the ALU result in EX so the link value reaches rd through the existing forwarding, bypass and write-back paths.",
+        alternativesConsidered:
+          "A separate redirect path for jumps and a dedicated route for the link value to write-back.",
+        reasoning:
+          "Both jumps are unconditional redirects resolved in EX, which is exactly what the flush already handles. Injecting the link value where the ALU result normally sits meant forwarding, the decode bypass and write-back needed no changes.",
       },
     ],
     validationResults: [
       {
-        test: "Single-cycle self-checking regression (12 assertions)",
+        test: "5-stage pipeline self-checking regression (73 assertions)",
         outcome:
-          "All 12 checks pass, covering R-type (add/sub/and/or/slt), I-type (addi/lw), S-type (sw), and B-type (beq, both taken and not-taken) instructions against expected final register values.",
+          "All 73 pass on the current RTL with a zero-NOP test program, covering R- and I-type ALU ops, all six branch types, lui/auipc, jal/jalr, byte/halfword loads and stores, and dedicated cases that only pass if each hazard mechanism works.",
       },
       {
-        test: "5-stage pipeline self-checking regression (same 12 assertions)",
+        test: "Single-cycle self-checking regression (26 assertions)",
         outcome:
-          "The pipelined core passes the identical 12 checks over its own, longer, NOP-padded schedule — confirming the pipeline registers and both backward paths preserve program behavior, not just throughput.",
+          "All 26 pass on the same shared functional units, including the branch-condition and signed-overflow cases.",
       },
       {
-        test: "3-NOP data-hazard rule, verified experimentally rather than only derived",
+        test: "Every hazard mechanism proven load-bearing by negative testing",
         outcome:
-          "Rebuilding the pipelined program with only 2 NOPs between a dependent instruction pair produced x3 = 5 instead of the expected 8 — one operand read correctly, the other stale — which is exactly the failure signature the clock-cycle derivation predicts, confirming the 3-NOP requirement is real and not just a paper calculation.",
+          "Each mechanism was disabled in turn and the failure matched the value predicted in the source: EX/MEM forwarding off gives x3 = 5, MEM/WB off gives x3 = 3, store-data forwarding off makes sw store a stale 0, the load-use stall off forwards the address instead of the data, branch flush off lets both wrong-path instructions run, and the write-through bypass off reads a stale value at distance 3.",
       },
       {
-        test: "Branch resolution regression, before and after the single-cycle fix",
+        test: "3-NOP data-hazard rule, verified experimentally before forwarding existed",
         outcome:
-          "With the ALU's zero flag wired through and the branch adder and PC-source mux added, both the taken and not-taken beq paths produce the expected register state (x10/x11/x12) on both cores.",
+          "With only 2 NOPs between a dependent pair, the pipeline produced x3 = 5 instead of 8 — one operand correct, the other stale — exactly the signature the clock-cycle derivation predicts. Forwarding later removed the rule; the same instruction is still the regression's sharpest probe.",
+      },
+      {
+        test: "New-instruction checks written to fail first",
+        outcome:
+          "The checks added for each instruction group were confirmed to fail on the old RTL — with the exact executed-as-add values where that was the bug — before passing on the fix. The jalr bit-0 clearing was also verified by mutation.",
       },
     ],
     failuresAndLessons: [
       {
         title: "Branch resolution was silently broken in the first single-cycle build",
         whatHappened:
-          "beq decoded correctly but never redirected fetch: the ALU's zero flag was left unconnected, the control unit hardcoded zero to 0, and there was no branch-target adder or PC-source mux at all — the PC only ever advanced by PC+4, so every branch behaved as not-taken regardless of the comparison.",
+          "beq decoded correctly but never redirected fetch: the ALU's zero flag was left unconnected, the control unit hardcoded zero to 0, and there was no branch-target adder or PC-source mux at all — every branch behaved as not-taken.",
         rootCause:
-          "The control unit's zero input was left at a stub constant from an earlier stage of building the datapath, and the branch-target hardware was never added at the same time the branch opcode was wired into the decoder — the instruction looked complete because it decoded without error.",
+          "The control unit's zero input was left at a stub constant from an earlier stage of the build, and the branch-target hardware was never added when the branch opcode was wired in — the instruction looked complete because it decoded without error.",
         resolved: true,
         resolutionOrNextStep:
-          "Wired the ALU's zero flag through to the control unit, and added the branch-target adder and PC-source mux so a taken branch actually redirects fetch. Each change is marked with a `//FIX:` comment in the RTL so the defect and its fix stay traceable in the source.",
+          "Wired the zero flag through and added the branch-target adder and PC-source mux. Each change is marked with a `//FIX:` comment in the RTL.",
       },
       {
-        title: "The pipeline has no hazard hardware yet — every hazard is paid for by hand",
+        title: "Unrecognised ALU operations silently executed as add",
         whatHappened:
-          "The pipelined core requires exactly 3 NOPs after any instruction that produces a register value consumed soon after, and 2 delay-slot NOPs after every branch, both inserted by hand into the test program. There is no forwarding, no hazard-detection unit, and no flush logic.",
+          "Every OP-IMM instruction ran as addi, and any funct3 the ALU decoder didn't recognise fell through to add — so andi, ori, slti, xor, sltu, the shifts and their immediate forms all produced add results. lui, auipc, jal and jalr decoded to all-zeros and did nothing. None of this raised an error.",
         rootCause:
-          "This is the direct consequence of the decision to prove the pipeline registers and backward paths correct under a fully software-controlled schedule before adding hazard hardware on top — it is an open item by design, not an unnoticed gap.",
-        resolved: false,
+          "The decoders' default paths were permissive: OP-IMM was given the plain-add ALUOp and unknown funct3 mapped to add, so unsupported instructions looked supported. The original regression only exercised the instructions that worked.",
+        resolved: true,
         resolutionOrNextStep:
-          "EX/MEM and MEM/WB forwarding paths come next — they remove the 3 data-hazard NOPs and are the highest-value next step. A hazard-detection unit for the one case forwarding can't fix (load-use) and branch-flush logic (removing the 2 delay slots) follow after.",
+          "Decoded OP-IMM by funct3, widened ALUControl from 3 to 4 bits for xor, sltu and the shifter, and added the U- and J-type formats. Each group got checks that fail on the old decoder before passing on the fix.",
+      },
+      {
+        title: "slt was wrong on signed overflow",
+        whatHappened:
+          "slt used only the sign bit of A - B — the standard textbook simplification — which gives the wrong answer when the subtraction overflows.",
+        rootCause:
+          "The sign bit alone is only the true comparison when there is no overflow; the correct signed less-than is N XOR V.",
+        resolved: true,
+        resolutionOrNextStep:
+          "Switched slt to N XOR V, so slt and the signed branches agree, with overflow cases added to the regression.",
       },
     ],
     whatsNext:
-      "EX/MEM and MEM/WB forwarding paths, a hazard-detection unit with load-use stall logic, branch-flush logic, and finally PYNQ-Z2 FPGA synthesis and on-board verification. Each remaining feature has a falsifiable definition of done: it deletes specific NOPs from the test program while the same 12 assertions keep passing.",
+      "PYNQ-Z2 FPGA synthesis and on-board verification. After that, branch prediction as a stretch goal: a taken branch still costs 2 flushed cycles and a load-use pair 1 stall — the core is correct, not yet fast.",
     links: [
       {
         label: "GitHub",

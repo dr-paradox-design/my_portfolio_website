@@ -504,16 +504,14 @@ export const workItems: WorkItem[] = [
     domain: "Digital Design & Computer Architecture",
     status: "ongoing",
     tier: "flagship",
-    /* Wording tracks the repo's README, which is the only source that is
-       updated as the work lands. Two earlier claims were removed because the
-       README contradicts them: "complete through RTL" (the hazard unit,
-       forwarding and flush logic are still open) and "the full ASIC design
-       flow is planned" (the roadmap ends at PYNQ-Z2 FPGA verification, not an
-       ASIC flow). The repo's own GitHub *description* still carries the first
-       claim — the README wins, because it is the one he keeps current. */
+    /* As of 2026-10-15 the README lags the RTL (it still lists the 12-check
+       subset and an unchecked jal/lb roadmap item), so this tracks the code,
+       the commit messages and a fresh regression run instead: pipeline 73/73,
+       single-cycle 26/26. Not "full RV32I": fence/ecall/ebreak are absent.
+       And still no ASIC flow claim — the roadmap ends at PYNQ-Z2. */
     summary:
-      "RV32I core written from scratch in Verilog, built in stages: a single-cycle datapath first, then the four pipeline registers that split it into five stages. Both cores pass the same 12-check self-checking regression. Hazards are currently scheduled by hand in software — forwarding, hazard detection, and flush logic are the next milestones, then FPGA verification on a PYNQ-Z2.",
-    technologies: ["Verilog", "RV32I", "5-stage pipeline", "Icarus Verilog", "GTKWave"],
+      "RV32I core written from scratch in Verilog: a single-cycle datapath first, then a 5-stage pipeline that resolves every hazard in hardware — forwarding, a decode bypass, load-use stalling and branch flushing — so programs need no NOPs. Supports the integer ALU, branch, jump, upper-immediate and byte/halfword load-store instructions, with 73-check (pipeline) and 26-check (single-cycle) self-checking regressions. FPGA verification on a PYNQ-Z2 is next.",
+    technologies: ["Verilog", "RV32I", "5-stage pipeline", "Forwarding & hazard unit", "Icarus Verilog", "GTKWave"],
     slug: "pipelined-risc-v",
   },
   {
@@ -568,6 +566,20 @@ export const workItems: WorkItem[] = [
       "Mixed-signal acquisition board: a 6-layer PCB carrying the analog front end, a Verilog FSM sequencing the SAR conversion, and DMA-driven STM32 capture firmware, benchmarked with spectral analysis.",
     technologies: ["STM32", "Verilog", "6-layer PCB", "DMA", "SPI", "FFT"],
     slug: "embedded-sar-adc",
+  },
+  {
+    title: "Analog ReLU Neuron on SKY130",
+    domain: "Analog, Mixed-Signal & Instrumentation",
+    /* Ongoing: the Silicluster v3 submission is due 2026-10-28 and the ADR
+       says the submission itself is the owner's step, so don't call it taped
+       out until he says it went in. "With AI assistance" is his own wording
+       (2026-10-15); keep it. Numbers are post-layout, from docs/gate-B.md. */
+    status: "ongoing",
+    tier: "major",
+    summary:
+      "Single-input analog ReLU neuron, y = 2·max(0, x − V_k), taken from schematic to GDS in SkyWater SKY130 with an open-source flow, built with AI assistance for the Silicluster v3 shuttle. Ratiometric V→I converters set the weight by a resistor ratio, a replica converter sets the knee, and a PMOS diode gives the ReLU. The 180 × 115 µm layout is DRC and LVS clean; post-layout across 45 PVT points it holds INL ≤ 0.70 %, 38–78 µW and ≥ 62.5° phase margin, with 1.47 % weight σ over a 200-run Monte Carlo.",
+    technologies: ["SKY130", "Magic", "netgen", "ngspice", "Python", "Monte Carlo"],
+    repoUrl: "https://github.com/dr-paradox-design/analog_neuron",
   },
   {
     title: "Acoustic Processing Stack",
@@ -809,8 +821,10 @@ export const competitions: Achievement[] = [
   },
   {
     name: "Lam Research Challenge 2026",
-    result: "Currently competing",
-    status: "ongoing",
+    /* Swastik, 2026-10-15: "lam failed". He didn't say at which stage, so
+       this doesn't name a round. */
+    result: "Participant — did not advance",
+    status: "complete",
   },
   {
     name: "e-Yantra Robotics Competition",
