@@ -249,7 +249,7 @@ export const workItems: WorkItem[] = [
     ],
   },
   {
-    title: "AUV Simulation & Validation Testbench",
+    title: "Makara AUV — 6-DOF Simulation & Validation",
     domain: "Autonomous Systems & Robotics",
     status: "ongoing",
     tier: "major",
@@ -275,7 +275,7 @@ export const workItems: WorkItem[] = [
     ],
   },
   {
-    title: "AUV State Estimation on Recorded Logs",
+    title: "Makara AUV — State Estimation on Recorded Logs",
     domain: "Autonomous Systems & Robotics",
     status: "ongoing",
     tier: "major",
