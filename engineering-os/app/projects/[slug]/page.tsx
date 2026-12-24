@@ -152,8 +152,8 @@ export default async function ProjectPage({
 
   add(
     30,
-    "Build log",
-    "Photographs",
+    item.mediaKind === "figures" ? "Results & design" : "Build log",
+    item.mediaKind === "figures" ? "Figures" : "Photographs",
     has(item.images) && (
       <>
         {/* Capped narrower than the article: see ProjectGallery — the

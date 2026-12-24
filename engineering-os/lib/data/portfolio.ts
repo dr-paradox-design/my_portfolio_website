@@ -64,6 +64,19 @@ import acousticFrontendBenchBringup from "@/public/projects/acoustic-frontend-be
 import acousticFrontendWetTest from "@/public/projects/acoustic-frontend-wet-test.webp";
 import esp32DevkitBoard from "@/public/projects/esp32-devkit-board.webp";
 import auvSimDepthHold from "@/public/projects/auv-sim-depth-hold.webp";
+/* Figures, not photos: each one is copied unchanged (resized, re-encoded)
+   from the project's own repo, where the script that drew it also lives.
+   Makara: auvnitrkl/makara_lqr firmware/bench_results and
+   dr-paradox-design/AUV_Control real_data/results. Neuron:
+   analog_neuron docs/img. RISC-V: Figure 1 of docs/RV32I_Single_Cycle_Core.pdf. */
+import makaraRpmStepControl from "@/public/projects/makara-rpm-step-control.webp";
+import makaraEskfTrajectories from "@/public/projects/makara-eskf-trajectories.webp";
+import makaraT200LagTest from "@/public/projects/makara-t200-lag-test.webp";
+import neuronLayout from "@/public/projects/neuron-layout.webp";
+import neuronTransfer from "@/public/projects/neuron-transfer.webp";
+import neuronSchematic from "@/public/projects/neuron-schematic.webp";
+import neuronBlockDiagram from "@/public/projects/neuron-block-diagram.webp";
+import riscvSingleCycleDatapath from "@/public/projects/riscv-single-cycle-datapath.webp";
 
 export type WorkStatus = "complete" | "ongoing" | "upcoming";
 
@@ -155,6 +168,12 @@ export interface WorkItem {
   slug?: string;
   /** Photos of the build, in narrative order. Absent until real photos exist. */
   images?: WorkImage[];
+  /**
+   * What `images` holds. "figures" — plots, layouts, diagrams copied from
+   * the project's repo — retitles the page section so a chart is never
+   * presented as a photograph. Defaults to photos.
+   */
+  mediaKind?: "photos" | "figures";
   /** Video of it working. Absent until a real upload exists. */
   video?: WorkVideo;
   /**
@@ -273,12 +292,30 @@ export const workItems: WorkItem[] = [
       "Thrust allocation",
     ],
     slug: "auv-sim",
+    mediaKind: "figures",
+    /* Order follows the card: simulator, estimator, control. The RPM step
+       test is the cover because it is the most legible at card size. */
     images: [
+      {
+        src: makaraRpmStepControl,
+        alt: "Two-panel plot titled 'Closed-loop RPM control on the bench thruster (Bluejay, bidirectional DShot300)'. Top: target propeller speed steps of 1000, 2000, 1500 and −1500 RPM in orange, with the measured ESC telemetry in blue tracking each step, settle times annotated as 1.41 s, 0.20 s, 0.12 s and 0.79 s. Bottom: the throttle output in percent.",
+        caption: "Closed-loop RPM control on the bench",
+        cover: true,
+      },
       {
         src: auvSimDepthHold,
         alt: "Six-panel MATLAB figure titled with NED position, attitude, body linear and angular velocity, post-lag thruster forces, and a heave force budget, showing a depth step to 1 m then 1.5 m and a 45 degree yaw step settling without steady-state error",
-        caption: "Closed-loop depth and heading hold — the six-panel output of plot_results, including the heave force budget",
-        cover: true,
+        caption: "Simulator: depth and heading hold",
+      },
+      {
+        src: makaraEskfTrajectories,
+        alt: "North-versus-east plot of four estimated tracks over the 0–1250 s segment of a recorded log, aligned at the start: robot_localization in orange, DVL dead reckoning dashed grey, the ESKF in blue and the Python EKF in green. The blue, green and grey tracks follow each other closely while the orange track takes a visibly different path.",
+        caption: "Recorded log: ESKF vs robot_localization (no ground truth)",
+      },
+      {
+        src: makaraT200LagTest,
+        alt: "Three stacked plots over about 210 seconds: throttle command steps with the fitted lag in milliseconds printed at each step, the measured RPM following them, and thrust computed from RPM in newtons.",
+        caption: "In-water T200 lag test",
       },
     ],
   },
@@ -521,6 +558,18 @@ export const workItems: WorkItem[] = [
       "RV32I core written from scratch in Verilog: a single-cycle datapath first, then a 5-stage pipeline that resolves every hazard in hardware — forwarding, a decode bypass, load-use stalling and branch flushing — so programs need no NOPs. Supports the integer ALU, branch, jump, upper-immediate and byte/halfword load-store instructions, with 73-check (pipeline) and 26-check (single-cycle) self-checking regressions. FPGA verification on a PYNQ-Z2 is next.",
     technologies: ["Verilog", "RV32I", "5-stage pipeline", "Forwarding & hazard unit", "Icarus Verilog", "GTKWave"],
     slug: "pipelined-risc-v",
+    mediaKind: "figures",
+    /* Figure 1 of the project's own design document. It is the single-cycle
+       datapath as first documented (before the Branch_Condition refactor),
+       so the caption says single-cycle and doesn't call it the pipeline. */
+    images: [
+      {
+        src: riscvSingleCycleDatapath,
+        alt: "Block diagram of the single-cycle RV32I datapath: PC, PC_Adder and Branch_Adder feeding a PC-source mux, instruction memory, register file, sign extender, an ALU-source mux, ALU, data memory and a write-back mux, with dashed control lines from Control_Unit_Top (main decoder and ALU decoder) to each unit.",
+        caption: "Single-cycle datapath the pipeline was cut from",
+        cover: true,
+      },
+    ],
   },
   {
     title: "FPGA Sensor Fusion",
@@ -588,7 +637,33 @@ export const workItems: WorkItem[] = [
     summary:
       "Single-input analog ReLU neuron, y = 2·max(0, x − V_k), taken from schematic to GDS in SkyWater SKY130 with an open-source flow, built with AI assistance and submitted to the Silicluster v3 shuttle on 29 Oct 2026. Ratiometric V→I converters set the weight by a resistor ratio, a replica converter sets the knee, and a PMOS diode gives the ReLU. The 180 × 115 µm layout is DRC and LVS clean; post-layout across 45 PVT points it holds INL ≤ 0.70 %, 38–78 µW and ≥ 62.5° phase margin, with 1.47 % weight σ over a 200-run Monte Carlo.",
     technologies: ["SKY130", "xschem", "Magic", "netgen", "ngspice", "Python", "Monte Carlo"],
-    repoUrl: "https://github.com/dr-paradox-design/analog_neuron",
+    /* Has a page now, for the figures; a slugged card can't carry repoUrl, so
+       the repo link lives in its ProjectDetail in projects.ts. */
+    slug: "analog-neuron",
+    mediaKind: "figures",
+    images: [
+      {
+        src: neuronLayout,
+        alt: "Labelled layout of the analog_neuron cell, 180 by 115 µm in SKY130: bias reference at top left, PMOS knee flip and ReLU at top, a 37 by 43 kΩ resistor array in the middle, two compensation capacitors Cc on the right, two OTAs at bottom left, and the I0 sources, weight mirrors and Rz along the bottom, between VDD and VSS metal5 rails.",
+        caption: "180 × 115 µm layout, DRC and LVS clean",
+        cover: true,
+      },
+      {
+        src: neuronTransfer,
+        alt: "Plot titled 'Transfer function — extracted layout, TT, VDD = 1.8 V': output y against input x from 0.3 to 1.2 V. The output is zero up to the knee near 0.586 V, labelled V_k = 0.326·VDD, then rises linearly; post-layout curves at −40, 27 and 125 °C lie on the dashed ideal 2·max(0, x − V_k). A note reads 'across 45 PVT corners: slope 1.90 – 2.00 · INL ≤ 0.71 %'.",
+        caption: "Post-layout transfer curve",
+      },
+      {
+        src: neuronBlockDiagram,
+        alt: "Block diagram titled 'Current topology of a single analog neuron': input x goes through a V-to-I converter and a ×2 mirror; a knee voltage V_k from a VDD divider goes through an identical V-to-I converter, a ×2 mirror and a flip; both currents meet at a summing node, then pass a ReLU and an output resistor to give y = 2·max(0, x − V_k). A beta-multiplier reference biases both converters.",
+        caption: "Current-mode topology",
+      },
+      {
+        src: neuronSchematic,
+        alt: "Full transistor-level xschem schematic of the neuron in two rows. Top: bias reference (beta multiplier), start-up, a 9:4:3 divider, the signal V-to-I converter and its OTA. Bottom: the knee V-to-I converter and its OTA, the knee flip, and the ReLU with output copy and R_out, with ×2 weight mirrors.",
+        caption: "Transistor-level schematic (xschem)",
+      },
+    ],
   },
   {
     title: "Acoustic Processing Stack",

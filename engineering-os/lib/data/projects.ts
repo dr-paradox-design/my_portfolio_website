@@ -660,6 +660,18 @@ export const projectDetails: ProjectDetail[] = [
     whatsNext:
       "PCB layout to replace the Manhattan prototype, a Bessel-Butterworth hybrid redesign to fix the group delay, tighter-tolerance or Leapfrog-topology component selection to close the bandwidth gap, and — once the analog front end is trusted — the DSP and Time Difference of Arrival (TDOA) localization work on FPGA that this whole stack exists to feed.",
   },
+  /* Links only. The neuron card's figures needed a page, and a page is
+     where links live; the write-up itself is the repo README, so nothing
+     here restates it. */
+  {
+    slug: "analog-neuron",
+    links: [
+      {
+        label: "GitHub",
+        url: "https://github.com/dr-paradox-design/analog_neuron",
+      },
+    ],
+  },
   {
     slug: "pipelined-risc-v",
     domainTags: ["Digital Design", "Computer Architecture", "RTL Verification"],
