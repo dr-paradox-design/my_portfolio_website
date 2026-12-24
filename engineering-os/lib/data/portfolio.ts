@@ -275,6 +275,22 @@ export const workItems: WorkItem[] = [
     ],
   },
   {
+    title: "AUV State Estimation on Recorded Logs",
+    domain: "Autonomous Systems & Robotics",
+    status: "ongoing",
+    tier: "major",
+    /* From dr-paradox-design/AUV_Control, real_data/ and estimator_m/ READMEs
+       (Oct–Nov 2026). The repo is emphatic that there is no ground truth:
+       every number is consistency with estimators sharing the same sensors,
+       not accuracy, and the runs were unpowered or hand-moved. The summary
+       must keep saying that. Don't quote the 0.39 m robot_localization
+       agreement — the repo later shows it was a shared mounting error. */
+    summary:
+      "A 16-state error-state Kalman filter (VN-200 IMU, DVL, depth) in MATLAB, taken from simulation onto real ROS 2 logs from the team's AUV and benchmarked against the vehicle's own robot_localization. When the team suspected a misaligned DVL, a 30-line kinematic fit of IMU acceleration against DVL velocity measured it at −135° where the transforms said 0°, with no ground truth needed — an error shared by every estimator, including the one on the vehicle, which sat about 4 m RMS off the correctly rotated DVL. Tuned by NIS and an innovation whiteness test; the logs have no ground truth, so results measure consistency, not accuracy.",
+    technologies: ["ESKF", "MATLAB", "Python", "ROS 2", "VN-200", "DVL", "robot_localization"],
+    repoUrl: "https://github.com/dr-paradox-design/AUV_Control",
+  },
+  {
     title: "Autonomous Disaster-Management Drones",
     domain: "Autonomous Systems & Robotics",
     status: "complete",
@@ -570,15 +586,16 @@ export const workItems: WorkItem[] = [
   {
     title: "Analog ReLU Neuron on SKY130",
     domain: "Analog, Mixed-Signal & Instrumentation",
-    /* Ongoing: the Silicluster v3 submission is due 2026-10-28 and the ADR
-       says the submission itself is the owner's step, so don't call it taped
-       out until he says it went in. "With AI assistance" is his own wording
+    /* Complete as a design: the README records the Silicluster v3 package as
+       submitted on 29 Oct 2026. That is a submission, not fabricated silicon —
+       don't write "taped out" or claim measured chip results until he says
+       the chips came back. "With AI assistance" is his own wording
        (2026-10-15); keep it. Numbers are post-layout, from docs/gate-B.md. */
-    status: "ongoing",
+    status: "complete",
     tier: "major",
     summary:
-      "Single-input analog ReLU neuron, y = 2·max(0, x − V_k), taken from schematic to GDS in SkyWater SKY130 with an open-source flow, built with AI assistance for the Silicluster v3 shuttle. Ratiometric V→I converters set the weight by a resistor ratio, a replica converter sets the knee, and a PMOS diode gives the ReLU. The 180 × 115 µm layout is DRC and LVS clean; post-layout across 45 PVT points it holds INL ≤ 0.70 %, 38–78 µW and ≥ 62.5° phase margin, with 1.47 % weight σ over a 200-run Monte Carlo.",
-    technologies: ["SKY130", "Magic", "netgen", "ngspice", "Python", "Monte Carlo"],
+      "Single-input analog ReLU neuron, y = 2·max(0, x − V_k), taken from schematic to GDS in SkyWater SKY130 with an open-source flow, built with AI assistance and submitted to the Silicluster v3 shuttle on 29 Oct 2026. Ratiometric V→I converters set the weight by a resistor ratio, a replica converter sets the knee, and a PMOS diode gives the ReLU. The 180 × 115 µm layout is DRC and LVS clean; post-layout across 45 PVT points it holds INL ≤ 0.70 %, 38–78 µW and ≥ 62.5° phase margin, with 1.47 % weight σ over a 200-run Monte Carlo.",
+    technologies: ["SKY130", "xschem", "Magic", "netgen", "ngspice", "Python", "Monte Carlo"],
     repoUrl: "https://github.com/dr-paradox-design/analog_neuron",
   },
   {
