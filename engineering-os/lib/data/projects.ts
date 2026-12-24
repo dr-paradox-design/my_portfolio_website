@@ -812,9 +812,14 @@ export const projectDetails: ProjectDetail[] = [
 
   {
     slug: "auv-sim",
-    domainTags: ["Control Theory", "Marine Robotics", "Numerical Simulation"],
+    domainTags: ["Control Theory", "Marine Robotics", "Numerical Simulation", "State Estimation"],
+    /* This page is the simulator write-up. The card now covers all three
+       Makara strands, so the summary opens by placing the simulator among
+       them and the links point at the other two repos. The estimator and LQI
+       have no write-up of their own here; their numbers come from their
+       READMEs and must keep those READMEs' caveats. */
     executiveSummary:
-      "A 6-DOF nonlinear simulator for a BlueROV2-Heavy class underwater vehicle, written to be trusted rather than merely to run. The plant, environment, and a fixed-step simulator driving a discrete controller sit behind a seven-suite validation testbench that checks the model against closed-form solutions, conservation laws, frame invariance, and a second independent implementation. Every check reports a number rather than a pass/fail, so a margin can be watched degrading before it crosses a tolerance. Runs unmodified in MATLAB and GNU Octave with no toolboxes.",
+      "This page covers the simulator, one of three strands of Swastik's work on Makara, the team's AUV; the other two are a state estimator tested on the vehicle's recorded logs and an LQI controller with its thrust layer, both linked below. The simulator is a 6-DOF nonlinear model for a BlueROV2-Heavy class underwater vehicle, written to be trusted rather than merely to run. The plant, environment, and a fixed-step simulator driving a discrete controller sit behind a seven-suite validation testbench that checks the model against closed-form solutions, conservation laws, frame invariance, and a second independent implementation. Every check reports a number rather than a pass/fail, so a margin can be watched degrading before it crosses a tolerance. Runs unmodified in MATLAB and GNU Octave with no toolboxes.",
     problemAndRequirements:
       "A vehicle simulator is only worth as much as the confidence that its physics are right, and the usual failure mode is a model that looks plausible, runs clean, and is quietly wrong — a sign error in a Coriolis term or a mis-tracked relative velocity produces trajectories that pass the eye test. The requirement was a plant whose correctness is established by independent evidence before any controller result is quoted from it, and which fails loudly when a change breaks the physics rather than silently degrading.",
     systemArchitecture:
@@ -927,7 +932,17 @@ export const projectDetails: ProjectDetail[] = [
       },
     ],
     whatsNext:
-      "Measuring the vehicle's own hydrodynamic parameters — a bollard-pull test and a timed straight run — to settle the damping discrepancy and replace the literature derivatives, which the parameter provenance tags are already structured for. Resolving the pitch-instability question against the physical vehicle. The placeholder depth/yaw PID exists to exercise the workflow rather than to be a contribution, and is the natural slot for a real controller: the harness already models the 50 Hz zero-order hold, actuator saturation and lag that any hardware claim has to survive.",
+      "On the other two strands: the 16-state ESKF has been run on two recorded ROS 2 logs, where an IMU–DVL kinematic fit measured the DVL mounted at −135° while the transforms said 0°; the logs have no ground truth, so those results are consistency, not accuracy. The per-axis LQI passes its 20 model-only tests and is parked until the thrust layer is done — bidirectional-DShot RPM control on the Pico 2 already holds a T100 within 0.2–0.5 % on the bench, and the next fix is a speed wall near 590 RPM found in the in-water T200 lag test. On the simulator itself: measuring the vehicle's own hydrodynamic parameters — a bollard-pull test and a timed straight run — to settle the damping discrepancy and replace the literature derivatives, which the parameter provenance tags are already structured for. Resolving the pitch-instability question against the physical vehicle. The placeholder depth/yaw PID exists to exercise the workflow rather than to be a contribution; the harness already models the 50 Hz zero-order hold, actuator saturation and lag that the LQI will have to survive.",
+    links: [
+      {
+        label: "Estimator — AUV_Control",
+        url: "https://github.com/dr-paradox-design/AUV_Control",
+      },
+      {
+        label: "LQI & thrust layer — makara_lqr",
+        url: "https://github.com/auvnitrkl/makara_lqr",
+      },
+    ],
   },
 
   /* Two things on this page are confirmed by Swastik directly and should not be

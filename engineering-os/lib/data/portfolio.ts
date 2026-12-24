@@ -249,20 +249,28 @@ export const workItems: WorkItem[] = [
     ],
   },
   {
-    title: "Makara AUV — 6-DOF Simulation & Validation",
+    title: "Makara AUV — Simulation, Estimation & Control",
     domain: "Autonomous Systems & Robotics",
     status: "ongoing",
     tier: "major",
+    /* One card for all of Swastik's Makara work (he asked for the two cards to
+       be joined, 2026-12-24): the simulator (the case study behind this slug),
+       the ESKF on recorded logs (dr-paradox-design/AUV_Control) and the LQI +
+       thrust layer (auvnitrkl/makara_lqr, all his commits). Keep each strand's
+       honest status: the logs have no ground truth, and the LQI is unit-tested
+       on the model only and parked until the thrust layer works. */
     summary:
-      "6-DOF nonlinear plant model for a BlueROV2-Heavy class vehicle in MATLAB/Octave, with an environment layer, a fixed-step simulator driving a discrete controller, and a seven-suite validation testbench that cross-checks the plant against closed-form solutions and an independent quaternion implementation.",
+      "Three strands of work on Makara, the team's AUV. A 6-DOF nonlinear simulator in MATLAB/Octave behind a seven-suite validation testbench. A 16-state error-state Kalman filter run on the vehicle's recorded ROS 2 logs, where an IMU–DVL kinematic fit measured the DVL mounted at −135° while the transforms said 0° — an error the vehicle's own estimator shared. And a per-axis LQI controller with its thrust layer: bidirectional DShot RPM control on the Pico 2 that holds a T100 within 0.2–0.5 % on the bench, plus in-water T200 lag measurements. The logs have no ground truth, and the LQI is unit-tested on the model but not yet run on the vehicle.",
     technologies: [
       "MATLAB",
-      "GNU Octave",
+      "Python",
       "6-DOF dynamics",
-      "Fossen model",
-      "RK4",
+      "ESKF",
+      "LQI",
+      "ROS 2",
+      "DShot",
+      "RP2350",
       "Thrust allocation",
-      "PID",
     ],
     slug: "auv-sim",
     images: [
@@ -273,22 +281,6 @@ export const workItems: WorkItem[] = [
         cover: true,
       },
     ],
-  },
-  {
-    title: "Makara AUV — State Estimation on Recorded Logs",
-    domain: "Autonomous Systems & Robotics",
-    status: "ongoing",
-    tier: "major",
-    /* From dr-paradox-design/AUV_Control, real_data/ and estimator_m/ READMEs
-       (Oct–Nov 2026). The repo is emphatic that there is no ground truth:
-       every number is consistency with estimators sharing the same sensors,
-       not accuracy, and the runs were unpowered or hand-moved. The summary
-       must keep saying that. Don't quote the 0.39 m robot_localization
-       agreement — the repo later shows it was a shared mounting error. */
-    summary:
-      "A 16-state error-state Kalman filter (VN-200 IMU, DVL, depth) in MATLAB, taken from simulation onto real ROS 2 logs from the team's AUV and benchmarked against the vehicle's own robot_localization. When the team suspected a misaligned DVL, a 30-line kinematic fit of IMU acceleration against DVL velocity measured it at −135° where the transforms said 0°, with no ground truth needed — an error shared by every estimator, including the one on the vehicle, which sat about 4 m RMS off the correctly rotated DVL. Tuned by NIS and an innovation whiteness test; the logs have no ground truth, so results measure consistency, not accuracy.",
-    technologies: ["ESKF", "MATLAB", "Python", "ROS 2", "VN-200", "DVL", "robot_localization"],
-    repoUrl: "https://github.com/dr-paradox-design/AUV_Control",
   },
   {
     title: "Autonomous Disaster-Management Drones",
@@ -659,10 +651,13 @@ export const workItems: WorkItem[] = [
   {
     title: "Flight Controller PCB",
     domain: "Embedded Systems & Firmware",
-    status: "ongoing",
+    /* Swastik, 2026-12-24: "its actually over". Marked complete on his word.
+       The summary no longer says layout is in progress, but it doesn't claim
+       fabrication or bring-up either — nothing records those. */
+    status: "complete",
     tier: "major",
     summary:
-      "Four-layer flight controller board designed in KiCad around an STM32H743, carrying an ESP32-S3 co-processor, dual redundant IMUs, and a USB/battery power-path management chain. Schematic and component selection are done; layout, routing, and bring-up are still in progress.",
+      "Four-layer flight controller board designed in KiCad around an STM32H743, carrying an ESP32-S3 co-processor, dual redundant IMUs, and a USB/battery power-path management chain.",
     technologies: [
       "KiCad",
       "STM32H743",
