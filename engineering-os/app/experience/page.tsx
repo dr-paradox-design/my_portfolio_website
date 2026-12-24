@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Award, BookOpen, Building2, Users } from "lucide-react";
+import Link from "next/link";
+import { Award, BookOpen, Building2, Flag, Users } from "lucide-react";
 import {
   competitions,
   internships,
+  leadership,
   workshops,
   memberships,
 } from "@/lib/data/portfolio";
@@ -14,7 +16,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   title: "Experience",
   description:
-    "Internships, competition results, technical workshops, and professional memberships.",
+    "Leadership, internships, competition results, technical workshops, and professional memberships.",
   path: "/experience",
 });
 
@@ -53,7 +55,7 @@ export default function ExperiencePage() {
         <SectionHeading
           eyebrow="Background"
           title="Experience"
-          description="Internships, competition results, and technical training — kept separate from project work so each reads for what it actually is."
+          description="Leadership, internships, competition results, and technical training — kept separate from project work so each reads for what it actually is."
         />
       </div>
 
@@ -117,6 +119,46 @@ export default function ExperiencePage() {
                       <Tag key={tech} label={tech} variant="tech" />
                     ))}
                   </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </Block>
+
+        {/* ── Leadership ───────────────────────────────────────── */}
+        <Block icon={Flag} eyebrow="Team" title="Leadership">
+          <div className="space-y-4">
+            {leadership.map((entry) => (
+              <div key={entry.role + entry.organisation} className="panel p-6">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h3 className="text-base font-semibold tracking-tight text-board-50">
+                      {entry.role}
+                    </h3>
+                    <p className="font-mono text-xs text-copper-400">{entry.period}</p>
+                  </div>
+                  <p className="font-mono text-xs text-board-500">{entry.organisation}</p>
+                </div>
+                <ul className="space-y-1.5">
+                  {entry.details.map((detail) => (
+                    <li
+                      key={detail}
+                      className="flex items-start gap-2 text-sm leading-relaxed text-board-400"
+                    >
+                      <span className="mt-0.5 shrink-0 text-copper-400" aria-hidden="true">
+                        →
+                      </span>
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+                {entry.slug ? (
+                  <Link
+                    href={`/projects/${entry.slug}`}
+                    className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-copper-400 transition-colors hover:text-copper-300"
+                  >
+                    Read the project case study →
+                  </Link>
                 ) : null}
               </div>
             ))}

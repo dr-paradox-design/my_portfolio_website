@@ -971,7 +971,7 @@ export const projectDetails: ProjectDetail[] = [
           "Not established in what is recorded of the build. It is left open here rather than attributed to a plausible-sounding cause, because a flyaway has several very different explanations — a lost control link, a GPS or compass fault feeding bad position into the controller, a mode or failsafe misconfiguration, a power problem — and guessing between them would be worth nothing to anyone reading this.",
         resolved: false,
         resolutionOrNextStep:
-          "The team went on to fly the mission autonomously at the competition and place sixth. The diagnosis itself is the gap: the value in a flyaway is entirely in the log review afterwards, and writing that up is the single largest improvement still available to this page.",
+          "The team went on to fly the mission autonomously at the competition. The diagnosis itself is the gap: the value in a flyaway is entirely in the log review afterwards, and writing that up is the single largest improvement still available to this page.",
       },
     ],
     links: [

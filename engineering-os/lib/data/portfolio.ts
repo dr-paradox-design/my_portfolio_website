@@ -913,6 +913,38 @@ export const internships: Internship[] = [
   },
 ];
 
+// ── Leadership ────────────────────────────────────────────────────
+
+/* Wording and dates are from the resume PDF (public/resume.pdf), which says
+   "Captain & Engineering Lead". The Tiburon card and profile bio say
+   "Team Captain & Firmware Lead" — the two titles still need reconciling
+   once Swastik picks one; until then this entry follows the resume, since
+   it is what an application sends. Details are the resume lines that don't
+   contradict the Tiburon case study; the resume's "documented root-cause
+   resolution" and "handling reaction-torque" claims are left out because
+   the case study lists reaction torque as an open failure. */
+export interface LeadershipRole {
+  role: string;
+  organisation: string;
+  period: string;
+  details: string[];
+  /** Slug of the related project page. */
+  slug?: string;
+}
+
+export const leadership: LeadershipRole[] = [
+  {
+    role: "Captain & Engineering Lead",
+    organisation: "Team Tiburon (AUV), NIT Rourkela",
+    period: "Oct 2024 – Present",
+    details: [
+      "Led the team's AUV to Finalist standing at SAUVC 2026 in Sanya, China, among 52 university teams from 16 countries.",
+      "Directed a multidisciplinary team across mechanical, electronics, firmware and controls.",
+    ],
+    slug: "tiburon-auv",
+  },
+];
+
 // ── Workshops, schools & memberships ──────────────────────────────
 
 export interface Workshop {
