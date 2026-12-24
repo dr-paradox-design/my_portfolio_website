@@ -208,10 +208,9 @@ export const workDomains: WorkDomain[] = [
  * summary, that there was nothing to see — which reads as padding and makes
  * a visitor discount the cards either side of them.
  *
- * The analog-compute ambition is not lost: `technicalThreads` still ends the
- * "Mixed-signal acquisition to analog compute" chain on it. A thread is the
- * right place to state a direction, because it claims a direction and not a
- * project. Re-add either item as a work item when there is a result to show.
+ * The analog-compute direction now has a result: the SKY130 analog neuron
+ * is a work item, and the "Mixed-signal acquisition to analog compute"
+ * thread ends on it rather than on an unstarted compute-in-memory idea.
  */
 export const workItems: WorkItem[] = [
   // ── Autonomous Systems & Robotics ───────────────────────────────
@@ -633,7 +632,10 @@ export const workItems: WorkItem[] = [
        the chips came back. "With AI assistance" is his own wording
        (2026-10-15); keep it. Numbers are post-layout, from docs/gate-B.md. */
     status: "complete",
-    tier: "major",
+    /* Flagship (2026-12-24): it is the one piece of silicon-bound work on the
+       site and chip design is the stated target role, so it belongs on the
+       home grid. Backed by a DRC/LVS-clean GDS and a shuttle submission. */
+    tier: "flagship",
     summary:
       "Single-input analog ReLU neuron, y = 2·max(0, x − V_k), taken from schematic to GDS in SkyWater SKY130 with an open-source flow, built with AI assistance and submitted to the Silicluster v3 shuttle on 29 Oct 2026. Ratiometric V→I converters set the weight by a resistor ratio, a replica converter sets the knee, and a PMOS diode gives the ReLU. The 180 × 115 µm layout is DRC and LVS clean; post-layout across 45 PVT points it holds INL ≤ 0.70 %, 38–78 µW and ≥ 62.5° phase margin, with 1.47 % weight σ over a 200-run Monte Carlo.",
     technologies: ["SKY130", "xschem", "Magic", "netgen", "ngspice", "Python", "Monte Carlo"],
@@ -841,7 +843,8 @@ export const technicalThreads: TechnicalThread[] = [
     chain: [
       "Tiburon EKF (DVL + pressure + AHRS)",
       "Sub-250 g drone localization (optical flow + IMU + LiDAR)",
-      "FPGA sensor fusion (IMU + GPS + compass)",
+      "FPGA sensor fusion (IMU + GPS on Zynq)",
+      "Makara ESKF on recorded logs (IMU + DVL + depth)",
     ],
   },
   {
@@ -852,7 +855,7 @@ export const technicalThreads: TechnicalThread[] = [
       "ESP32 oscilloscope & ZMPT sensing",
       "SAR ADC platform (6-layer PCB, FSM, DMA)",
       "Acoustic analog backend",
-      "Analog compute-in-memory",
+      "Analog ReLU neuron (SKY130, to GDS)",
     ],
   },
   {
@@ -862,7 +865,6 @@ export const technicalThreads: TechnicalThread[] = [
     chain: [
       "Verilog SAR control FSM",
       "FPGA sensor fusion",
-      "DSP on FPGA",
       "Pipelined RISC-V CPU",
     ],
   },

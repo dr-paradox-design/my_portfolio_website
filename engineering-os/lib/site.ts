@@ -76,6 +76,25 @@ if (process.env.VERCEL === "1" && SITE_URL_IS_PLACEHOLDER) {
  * looks correct in a browser the entire time; the bug is only visible in
  * `view-source` or in the link preview itself.
  */
+/**
+ * A search-result-length description: whole sentences up to ~160
+ * characters, never a sentence cut off mid-claim. Falls back to the first
+ * sentence alone, then to a word boundary with an ellipsis.
+ */
+export function metaDescription(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sentences = clean.match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [clean];
+  let out = "";
+  for (const s of sentences) {
+    if ((out + s).trim().length > max) break;
+    out += s;
+  }
+  if (out.trim()) return out.trim();
+  const cut = clean.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
 export function pageMetadata({
   title,
   description,
@@ -103,6 +122,7 @@ export function pageMetadata({
    */
   image?: string | null;
 }): Metadata {
+  description = metaDescription(description);
   return {
     title,
     description,

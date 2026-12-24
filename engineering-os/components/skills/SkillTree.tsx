@@ -1,4 +1,15 @@
+import { Code2, Cpu, Microchip, Sigma, Terminal, Waves, Zap } from "lucide-react";
 import type { Skill, SkillCategory } from "@/lib/data/skills";
+
+const ICONS = {
+  chip: Microchip,
+  cpu: Cpu,
+  wave: Waves,
+  zap: Zap,
+  terminal: Terminal,
+  code: Code2,
+  sigma: Sigma,
+} as const;
 import { SpotlightEffect } from "@/components/ui/SpotlightEffect";
 
 /**
@@ -44,7 +55,9 @@ function SkillNode({ skill }: { skill: Skill }) {
 export function SkillTree({ categories }: { categories: SkillCategory[] }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      {categories.map((category) => (
+      {categories.map((category) => {
+        const Icon = ICONS[category.icon];
+        return (
         <section
           key={category.category}
           /* `probe`, not `panel-link`: this section is not clickable, so it
@@ -55,7 +68,7 @@ export function SkillTree({ categories }: { categories: SkillCategory[] }) {
           <SpotlightEffect />
           <div className="relative z-10 mb-5">
             <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-board-50">
-              <span aria-hidden="true">{category.icon}</span>
+              <Icon size={16} className="text-copper-400" aria-hidden="true" />
               {category.category}
             </h2>
             <p className="mt-1 text-sm text-board-500">{category.description}</p>
@@ -67,7 +80,8 @@ export function SkillTree({ categories }: { categories: SkillCategory[] }) {
             ))}
           </ul>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

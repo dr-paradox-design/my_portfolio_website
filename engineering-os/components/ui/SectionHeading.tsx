@@ -3,6 +3,8 @@ interface SectionHeadingProps {
   title: string;
   description?: string;
   centered?: boolean;
+  /** The page's own title is the h1; section titles within a page stay h2. */
+  as?: "h1" | "h2";
 }
 
 export function SectionHeading({
@@ -10,6 +12,7 @@ export function SectionHeading({
   title,
   description,
   centered,
+  as: Heading = "h2",
 }: SectionHeadingProps) {
   return (
     <div className={centered ? "text-center" : ""}>
@@ -27,9 +30,9 @@ export function SectionHeading({
         </p>
       )}
 
-      <h2 className="text-2xl font-semibold tracking-tight text-board-50 sm:text-3xl">
+      <Heading className="text-2xl font-semibold tracking-tight text-board-50 sm:text-3xl">
         {title}
-      </h2>
+      </Heading>
 
       {description && (
         <p

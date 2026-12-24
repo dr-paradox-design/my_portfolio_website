@@ -53,6 +53,7 @@ export default function ExperiencePage() {
     <div className="mx-auto max-w-4xl px-4 pt-28 pb-24 sm:px-6">
       <div className="mb-14">
         <SectionHeading
+          as="h1"
           eyebrow="Background"
           title="Experience"
           description="Leadership, internships, competition results, and technical training — kept separate from project work so each reads for what it actually is."

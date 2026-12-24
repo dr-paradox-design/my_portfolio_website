@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Resume",
-  description: `Resume of ${profile.name}`,
+  description: `Resume of ${profile.name}, B.Tech Electrical Engineering at NIT Rourkela (2027): embedded firmware, control and estimation, and chip design.`,
   path: "/resume",
 });
 
@@ -26,7 +26,7 @@ export default function Page() {
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-28 pb-24">
       <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
-        <SectionHeading eyebrow="CV" title="Resume" />
+        <SectionHeading as="h1" eyebrow="CV" title="Resume" />
         {profile.resumePath && (
           <a
             href={profile.resumePath}

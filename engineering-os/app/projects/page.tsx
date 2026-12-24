@@ -20,6 +20,7 @@ export default function ProjectsPage() {
     <div className="mx-auto max-w-6xl px-4 pt-28 pb-24 sm:px-6">
       <div className="mb-14">
         <SectionHeading
+          as="h1"
           eyebrow="Engineering work"
           title="Projects"
           description="Grouped by technical domain rather than chronology. Projects with enough documented depth link through to a full case study covering decisions, validation, and failures."

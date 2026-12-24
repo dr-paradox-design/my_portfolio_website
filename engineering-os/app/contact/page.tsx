@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: `Get in touch with ${profile.name}`,
+  description: `Contact ${profile.name} about semiconductor, embedded systems and robotics roles: email, LinkedIn and GitHub.`,
   path: "/contact",
 });
 
@@ -29,7 +29,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 sm:px-6 pt-28 pb-24">
       <div className="mb-12">
-        <SectionHeading eyebrow="Get in touch" title="Contact"
+        <SectionHeading as="h1" eyebrow="Get in touch" title="Contact"
           description="Open to conversations about semiconductor roles, research opportunities, embedded systems, and robotics." />
       </div>
       <div className="space-y-3">

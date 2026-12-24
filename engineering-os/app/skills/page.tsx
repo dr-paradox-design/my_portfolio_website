@@ -16,6 +16,7 @@ export default function SkillsPage() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-28 pb-24">
       <div className="mb-12">
         <SectionHeading
+          as="h1"
           eyebrow="Capabilities"
           title="Skills"
           description="Grouped by domain. Where a skill was used in real project work, the context is noted alongside it."

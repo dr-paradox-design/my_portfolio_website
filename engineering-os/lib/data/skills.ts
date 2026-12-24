@@ -19,15 +19,55 @@ export interface Skill {
 
 export interface SkillCategory {
   category: string;
-  icon: string; // emoji icon for the category header
+  /** A lucide-react icon name, resolved in SkillTree. Emoji rendered
+   *  differently on every OS and read as decoration rather than a drawing. */
+  icon: "cpu" | "chip" | "wave" | "zap" | "terminal" | "code" | "sigma";
   description: string;
   skills: Skill[];
 }
 
 export const skills: SkillCategory[] = [
+  /* First because chip design is the target role, and this is the one
+     category backed by silicon-bound work: the analog neuron, taken from
+     schematic to a DRC/LVS-clean GDS and submitted to Silicluster v3. Every
+     entry is from that repo's README and sign-off notes. */
+  {
+    category: "Analog IC Design",
+    icon: "chip",
+    description: "Transistor-level design to GDS on the SkyWater SKY130 open PDK",
+    skills: [
+      {
+        name: "Flow & tools",
+        children: [
+          { name: "SKY130 PDK", note: "Analog ReLU neuron, submitted to Silicluster v3" },
+          { name: "xschem", note: "Transistor-level schematics, LVS-matched" },
+          { name: "Magic", note: "Layout and DRC" },
+          { name: "netgen", note: "LVS" },
+          { name: "ngspice", note: "PVT sweeps and Monte Carlo" },
+          { name: "Python layout generation", note: "Scripted .mag cells and routing" },
+        ],
+      },
+      {
+        name: "Circuit design",
+        children: [
+          { name: "OTA design", note: "5T PMOS-input OTA for the V→I converters" },
+          { name: "Bias references", note: "Beta multiplier with verified start-up" },
+          { name: "Current mirrors & mismatch sizing", note: "1.47 % weight σ, 200-run Monte Carlo" },
+          { name: "Loop stability & compensation", note: "Middlebrook injection, ≥ 62.5° post-layout" },
+        ],
+      },
+      {
+        name: "Verification",
+        children: [
+          { name: "Post-layout extraction", note: "Parasitic C, re-simulated" },
+          { name: "PVT corner analysis", note: "45 points: 5 corners × 3 temps × 3 supplies" },
+        ],
+      },
+    ],
+  },
   {
     category: "Digital Design & VLSI",
-    icon: "🔲",
+    icon: "cpu",
     description: "RTL design, processor microarchitecture, and FPGA targets",
     skills: [
       {
@@ -35,7 +75,7 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "Verilog HDL", note: "SAR ADC control FSM, RISC-V CPU" },
           { name: "Finite state machine design", note: "Cycle-accurate SAR sequencing" },
-          { name: "Pipelined microarchitecture", note: "RISC-V CPU, complete to RTL" },
+          { name: "Pipelined microarchitecture", note: "5-stage RV32I: forwarding, stall, flush" },
         ],
       },
       {
@@ -43,6 +83,7 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "RISC-V ISA" },
           { name: "Pipeline hazards & datapath design" },
+          { name: "Self-checking regression", note: "73 checks, each hazard path negative-tested" },
         ],
       },
       {
@@ -50,14 +91,14 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "Pynq Z2" },
           { name: "AMD Kria KR260", note: "Edge AI acceleration" },
-          { name: "Hardware sensor fusion", note: "IMU + GPS + compass on FPGA" },
+          { name: "Zynq-7000 (ZedBoard)", note: "AXI4-Lite UART GPS + I2C IMU peripherals" },
         ],
       },
     ],
   },
   {
     category: "Analog & Mixed-Signal",
-    icon: "〰️",
+    icon: "wave",
     description: "Front-end design, PCB signal integrity, and data conversion",
     skills: [
       {
@@ -78,6 +119,7 @@ export const skills: SkillCategory[] = [
           { name: "Grounding & return-path design" },
           { name: "Analog front-end design" },
           { name: "Signal conditioning circuits" },
+          { name: "Active filter design", note: "8th-order Butterworth bandpass, 10,000-run Monte Carlo" },
         ],
       },
       {
@@ -87,17 +129,11 @@ export const skills: SkillCategory[] = [
           { name: "Noise-floor characterisation", note: "Spectral comparison of board revisions" },
         ],
       },
-      {
-        name: "Emerging Architectures",
-        children: [
-          { name: "Analog compute-in-memory", note: "In progress" },
-        ],
-      },
     ],
   },
   {
     category: "Embedded Systems",
-    icon: "⚡",
+    icon: "zap",
     description: "Microcontrollers, peripherals, and bare-metal firmware",
     skills: [
       {
@@ -116,6 +152,7 @@ export const skills: SkillCategory[] = [
           { name: "SPI" },
           { name: "UART / RS-232", note: "DVL interface via MAX3232" },
           { name: "Non-volatile memory", note: "ESP32 NVM access and modification" },
+          { name: "Bidirectional DShot", note: "RPM telemetry and closed-loop RPM control on RP2350 PIO" },
         ],
       },
       {
@@ -133,7 +170,7 @@ export const skills: SkillCategory[] = [
   },
   {
     category: "Software",
-    icon: "🖥️",
+    icon: "terminal",
     description: "Robotics middleware, embedded Linux, and tooling",
     skills: [
       {
@@ -142,6 +179,7 @@ export const skills: SkillCategory[] = [
           { name: "Node / topic architecture" },
           { name: "Gazebo simulation", note: "e-Yantra warehouse drone" },
           { name: "Launch files & parameter servers" },
+          { name: "rosbag2 / MCAP log analysis", note: "Makara recorded-log localization" },
         ],
       },
       {
@@ -163,7 +201,7 @@ export const skills: SkillCategory[] = [
   },
   {
     category: "Programming",
-    icon: "💻",
+    icon: "code",
     description: "Languages used in production firmware and tooling",
     skills: [
       { name: "C", note: "Bare-metal firmware, 8051 assembly" },
@@ -171,12 +209,13 @@ export const skills: SkillCategory[] = [
       { name: "Python", note: "Control daemons, tooling, ROS2 nodes" },
       { name: "MATLAB", note: "Thrust allocation matrix, SVD, control design" },
       { name: "Verilog", note: "SAR ADC FSM, RISC-V CPU" },
+      { name: "SPICE", note: "ngspice and LTspice netlists, testbenches" },
       { name: "TypeScript", note: "Engineering-OS portfolio site" },
     ],
   },
   {
     category: "Control & Estimation",
-    icon: "📐",
+    icon: "sigma",
     description: "The math behind the vehicles and the sensing stacks",
     skills: [
       {
@@ -186,6 +225,7 @@ export const skills: SkillCategory[] = [
           { name: "Fossen feedforward", note: "Hydrodynamic model compensation" },
           { name: "Thrust allocation (pseudo-inverse)", note: "6×8 B-matrix, SVD" },
           { name: "Overactuated system allocation", note: "8 thrusters, 6 DOF" },
+          { name: "LQI (discrete, per-axis)", note: "Makara, lag- and delay-aware design" },
           { name: "Transfer functions & Bode analysis" },
         ],
       },
@@ -193,6 +233,8 @@ export const skills: SkillCategory[] = [
         name: "State Estimation",
         children: [
           { name: "Extended Kalman Filter (EKF)", note: "9-state position estimator" },
+          { name: "Error-state Kalman filter (ESKF)", note: "16-state, Makara recorded logs" },
+          { name: "Filter consistency testing", note: "NIS tuning, innovation whiteness test" },
           { name: "Sensor fusion (DVL + pressure)", note: "Tiburon navigation" },
           { name: "AHRS attitude estimation", note: "Via VN-200" },
           { name: "GPS-denied localization", note: "Sub-250 g drone, IIT Bombay" },
@@ -211,7 +253,6 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "FFT & spectral analysis", note: "SAR ADC benchmarking" },
           { name: "Digital filtering", note: "Lowpass filter on pressure sensor" },
-          { name: "Acoustic signal processing", note: "In progress" },
         ],
       },
     ],
