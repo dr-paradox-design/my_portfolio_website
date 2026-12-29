@@ -339,15 +339,6 @@ export const workItems: WorkItem[] = [
     context: "Team Tiburon — Makara AUV",
     slug: "dvl-mounting-fault",
     episodeOf: "auv-sim",
-    mediaKind: "figures",
-    images: [
-      {
-        src: makaraEskfTrajectories,
-        alt: "North-versus-east plot of four estimated tracks over the 0–1250 s segment of a recorded log, aligned at the start: robot_localization in orange, DVL dead reckoning dashed grey, the ESKF in blue and the Python EKF in green. The blue, green and grey tracks stay near each other while the orange track takes a visibly different path.",
-        caption: "Recorded log: ESKF vs robot_localization (no ground truth)",
-        cover: true,
-      },
-    ],
   },
   {
     title: "Autonomous Disaster-Management Drones",

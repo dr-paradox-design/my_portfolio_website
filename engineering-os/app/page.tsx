@@ -21,6 +21,8 @@ const HOME_LIMIT = 6;
 export default function HomePage() {
   const featured = workItems
     .filter((item) => item.tier === "flagship" || item.tier === "major")
+    /* A card with no image would be the one blank box in a grid of pictures. */
+    .filter((item) => item.images?.length)
     .sort((a, b) => {
       const ongoing = Number(b.status === "ongoing") - Number(a.status === "ongoing");
       return ongoing !== 0 ? ongoing : TIER_RANK[a.tier] - TIER_RANK[b.tier];
