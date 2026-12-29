@@ -58,6 +58,8 @@ import tiburonTeamSauvc from "@/public/projects/tiburon-team-sauvc.webp";
 import tiburonPoolTest from "@/public/projects/tiburon-pool-test.webp";
 import tiburonBenchTest from "@/public/projects/tiburon-bench-test.webp";
 import tiburonIeeeOesBanner from "@/public/projects/tiburon-ieee-oes-banner.webp";
+import acousticControllerLayoutTop from "@/public/projects/acoustic-controller-layout-top.webp";
+import acousticControllerLayoutLayers from "@/public/projects/acoustic-controller-layout-layers.webp";
 import acousticFrontendManhattanBuild from "@/public/projects/acoustic-frontend-manhattan-build.webp";
 import acousticFrontendPowerSupply from "@/public/projects/acoustic-frontend-power-supply.webp";
 import acousticFrontendBenchBringup from "@/public/projects/acoustic-frontend-bench-bringup.webp";
@@ -706,9 +708,23 @@ export const workItems: WorkItem[] = [
     ],
     context: "Team Tiburon — controller board & messaging",
     slug: "acoustic-processing-stack",
-    /* Photos of the first-revision front end, which is Hrishikesh's design,
-       so each caption says whose it is. */
+    /* Swastik's board first: copper plots from the KiCad layout of
+       2026-12-27, not photos, because the board has not been made (hence
+       "figures"). Then photos of the first-revision front end, which is
+       Hrishikesh's design. */
+    mediaKind: "figures",
     images: [
+      {
+        src: acousticControllerLayoutTop,
+        alt: "Top copper layer of the acoustic controller board layout: a large square processor in the centre, a microSD slot and USB-C connector along the top edge, two memory chips on the right, buttons on the left, and a slotted row of gold-finger contacts along the bottom edge.",
+        caption: "8-channel controller board: top layer of the layout (not yet fabricated)",
+        cover: true,
+      },
+      {
+        src: acousticControllerLayoutLayers,
+        alt: "The four copper layers of the controller board side by side: top signals, an unbroken ground plane, the power layer with some signal tracks, and bottom signals.",
+        caption: "All four copper layers of the controller board",
+      },
       {
         src: acousticFrontendManhattanBuild,
         alt: "Close-up of the analog frontend built Manhattan-style: op-amp ICs and passive components soldered onto individual copper islands scored into a copper-clad board, wired point-to-point",
@@ -723,7 +739,6 @@ export const workItems: WorkItem[] = [
         src: acousticFrontendBenchBringup,
         alt: "The board connected to a microcontroller, with a Rigol oscilloscope beside it displaying a captured sine-wave signal",
         caption: "Front-end prototype on the oscilloscope",
-        cover: true,
       },
       {
         src: acousticFrontendWetTest,
