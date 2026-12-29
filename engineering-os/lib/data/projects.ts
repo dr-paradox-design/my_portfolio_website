@@ -124,7 +124,7 @@ export const projectDetails: ProjectDetail[] = [
     slug: "fpga-sensor-fusion",
     domainTags: ["FPGA", "Digital Design", "Sensor Fusion"],
     executiveSummary:
-      "The interesting part of this project is where the line was drawn. Serial protocol timing — UART framing for a NMEA GPS, a full I2C transaction engine for an MPU6050 — was pushed down into Verilog as two custom AXI4-Lite peripherals, so the processor reads a register instead of a waveform. Everything above that line stayed in C on the Zynq's ARM cores: the drivers, a complementary filter for attitude, and a pair of 1-D Kalman filters for North and East position. The result holds a 100 Hz loop in about 1.4% of the device's logic, and it was walked around a field rather than declared finished at the end of simulation.",
+      "This was a team hackathon project. Divyansh Tripathi and Soham are the authors of the repository; Swastik's part was the fusion maths. The rest of this page describes the team's whole system. The interesting part is where the line was drawn. Serial protocol timing — UART framing for a NMEA GPS, a full I2C transaction engine for an MPU6050 — was pushed down into Verilog as two custom AXI4-Lite peripherals, so the processor reads a register instead of a waveform. Everything above that line stayed in C on the Zynq's ARM cores: the drivers, a complementary filter for attitude, and a pair of 1-D Kalman filters for North and East position. The result holds a 100 Hz loop in about 1.4% of the device's logic, and it was walked around a field rather than declared finished at the end of simulation.",
     problemAndRequirements:
       "The two sensors speak incompatible protocols at incompatible rates: the GPS streams asynchronous NMEA sentences over UART at roughly 1 Hz, while the IMU is polled over I2C at hundreds of hertz. Bit-banging both from software would have put protocol timing at the mercy of whatever else the processor was doing, and the fusion loop needs a trustworthy time step more than it needs raw speed. The requirement was deterministic sensor access — the processor should read a register, never a waveform.",
     systemArchitecture:
@@ -261,76 +261,6 @@ export const projectDetails: ProjectDetail[] = [
     ],
   },
   {
-    slug: "embedded-sar-adc",
-    domainTags: ["Hardware", "FPGA", "Data Acquisition"],
-    executiveSummary:
-      "A board-level mixed-signal project built around a successive-approximation ADC: a 6-layer PCB carrying the analog front end, a Verilog finite state machine sequencing the conversion, and STM32 firmware moving samples out over DMA. Spectral analysis of captured data was used to benchmark front-end revisions.",
-    problemAndRequirements:
-      "SAR conversion is timing-critical — each bit trial has to settle before the comparator is sampled, and the sequence must be deterministic. The platform needed to drive that sequence reliably, stream results without dropping samples, and keep the analog path clean enough that the measurements reflected the front end rather than digital noise coupling into it.",
-    systemArchitecture:
-      "The 6-layer stackup separates the analog front end and its signal conditioning from the digital section, with the layer budget spent on isolation rather than density. A Verilog FSM on the FPGA drives the SAR conversion sequence cycle by cycle. STM32 firmware handles the SPI capture path and uses DMA to move samples into memory without CPU involvement. Captured records are analysed offline with FFT and spectral tooling to characterise each board revision.",
-    technicalDecisions: [
-      {
-        title: "SAR sequencing as a Verilog FSM rather than in MCU firmware",
-        decision:
-          "Implement the conversion state machine in Verilog on the FPGA, leaving the STM32 responsible only for capture and transport.",
-        alternativesConsidered:
-          "Bit-banging the SAR sequence from MCU firmware, or driving it from a timer interrupt.",
-        reasoning:
-          "Each bit trial needs cycle-accurate timing with a settling window that does not vary. An MCU running other work introduces jitter from interrupts and bus contention, and that jitter shows up directly as conversion error. An FSM in fabric gives deterministic timing by construction.",
-      },
-      {
-        title: "DMA-driven capture path instead of CPU polling",
-        decision: "Use DMA for sample transfer rather than polling or per-sample interrupts.",
-        alternativesConsidered: "Busy-wait loops, or an interrupt per completed conversion.",
-        reasoning:
-          "Polling wastes cycles and, worse, makes acquisition timing depend on whatever else the firmware is doing. At sustained rates a per-sample interrupt would spend most of its time in entry and exit overhead. DMA decouples transfer from execution entirely.",
-      },
-      {
-        title: "6-layer stackup prioritising isolation over compactness",
-        decision:
-          "Spend the extra layers on separating analog and digital domains rather than routing the design more densely.",
-        alternativesConsidered: "A cheaper 2- or 4-layer board with a tighter layout.",
-        reasoning:
-          "For a measurement instrument, signal integrity is the product. A denser board that couples digital switching noise into the front end produces numbers that characterise the layout mistake instead of the converter.",
-      },
-    ],
-    validationResults: [
-      {
-        test: "Sustained bench acquisition",
-        outcome: "Captured continuously without buffer overruns on the DMA path.",
-      },
-      {
-        test: "FFT and spectral analysis of captured records",
-        outcome:
-          "Spectra were used to compare front-end revisions against each other and confirm that layout changes moved the noise floor in the expected direction.",
-      },
-      {
-        test: "Power and reset cycling",
-        outcome: "The board came up cleanly and repeatably after repeated restarts.",
-      },
-    ],
-    failuresAndLessons: [
-      {
-        title: "Noisy readings during early bring-up",
-        whatHappened: "Initial captures showed unstable values on the bench.",
-        rootCause:
-          "Grounding and return-path choices in the first layout revision were too optimistic — the digital section was coupling into the analog front end.",
-        resolved: true,
-        resolutionOrNextStep:
-          "Split the layout review into separate analog and digital passes before committing the next spin, instead of reviewing the board as a single artifact.",
-      },
-    ],
-    whatsNext:
-      "Add a repeatable calibration routine and a richer logging pipeline so measurements can be compared across board revisions without reprocessing raw captures by hand.",
-    links: [{ label: "Documentation", url: "#", isPlaceholder: true }],
-    technicalReport: {
-      available: false,
-      pdfPath: "/reports/embedded-sar-adc.pdf",
-      description: "Build notes and validation for the ADC platform.",
-    },
-  },
-  {
     slug: "warehouse-drone",
     domainTags: ["Robotics", "ROS2", "Simulation"],
     executiveSummary:
@@ -464,7 +394,7 @@ export const projectDetails: ProjectDetail[] = [
     slug: "flight-controller-pcb",
     domainTags: ["PCB Design", "Embedded Systems", "Avionics"],
     executiveSummary:
-      "A four-layer flight-controller PCB built around an STM32H743, carrying dual redundant IMUs, a barometer, an ESP32-S3 telemetry co-processor, and a power-path chain that runs the board from either the flight battery or USB alone. The schematic and component selection are finished; layout is roughly three-quarters routed, with the board outline and a clean DRC still outstanding, so this is written up as work in progress rather than a finished board.",
+      "A four-layer flight-controller PCB built around an STM32H743, carrying dual redundant IMUs, a barometer, an ESP32-S3 telemetry co-processor, and a power-path chain that runs the board from either the flight battery or USB alone. The schematic and component selection are finished; layout is roughly three-quarters routed, with the board outline and a clean DRC still outstanding, so this is a design that was never fabricated, not a finished board. It was a shared effort: Aman Sagar worked on the four-layer layout, nets and vias, and Prasanmit Nath on pin placement.",
     problemAndRequirements:
       "A flight controller has one job that can't fail quietly: knowing the vehicle's attitude. That called for inertial sensing with a fallback if one sensor drifts or drops out, enough I/O to take GPS, an external compass, an RC receiver, and motor/servo PWM without contention, a telemetry/OSD path that couldn't stall the control loop if it misbehaved, and a power input that didn't require the flight battery just to flash firmware on the bench.",
     systemArchitecture:
@@ -555,110 +485,141 @@ export const projectDetails: ProjectDetail[] = [
       },
     ],
     whatsNext:
-      "Finish routing the remaining nets, draw the board outline, wire the three sensor interrupt lines, clear the DRC report, then generate Gerbers and order a prototype run for bring-up and testing — none of which has happened yet.",
+      "Work on this board has stopped. Making it would still need the remaining nets routed, a board outline, the three sensor interrupt lines wired and a clean DRC report before Gerbers could be ordered.",
   },
   {
     slug: "acoustic-processing-stack",
-    domainTags: ["Analog Design", "Signal Processing", "Robotics"],
+    domainTags: ["PCB Design", "Embedded Systems", "Underwater Acoustics"],
+    /* Swastik's part only; see the note on the work item. */
     executiveSummary:
-      "Tiburon's acoustic homing needs to pick a 45 kHz continuous-wave pulse out of a piezoelectric hydrophone's output while everything else in the water — thrusters, ESC switching noise, vibration — is trying to drown it out. This is the analog front end that does that: a charge amplifier, an 8th-order Butterworth bandpass filter, and an ADC-facing output buffer, designed and validated in SPICE, then built by hand as a Manhattan-style prototype and brought up on the bench. DSP and Time Difference of Arrival (TDOA) localization on top of this signal are the next phase, not yet started.",
+      "Tiburon's next vehicle has to hear two things underwater: a 45 kHz pinger it must find, and orders sent to it as sound. Hrishikesh Acharyya designed the analog front end that conditions the hydrophone signals, and the two share the wider project. This page covers Swastik's part: the controller board that digitises and processes those signals, and the early bench work that showed a message could be sent through water with one modem and one hydrophone.",
     problemAndRequirements:
-      "The target is a ULB-362 underwater locator beacon, which emits a 45 kHz tone burst once a second. At 1 meter, the estimated unconditioned signal at the hydrophone is only tens of millivolts, and a hydrophone's output impedance and cable capacitance make naive voltage amplification gain-dependent on cable length — a problem if the cable run changes between bench and vehicle. The frontend has to reject thruster and EMI noise well outside the 45 kHz band, present a clean, correctly-biased signal to a unipolar ADC, and survive the transition from an idealized SPICE model to real, tolerance-bearing hardware.",
+      "The board has to sample eight analog channels, four for the pinger and four for messages, next to fast digital memory, USB and an SD card without that activity leaking into the measurement. The message link has only one working acoustic modem, so there is no modem on the vehicle to receive with. It needs to carry just one of six possible orders, and a wrong order is worse than a missing one.",
     systemArchitecture:
-      "Three cascaded stages. First, a charge amplifier (inverting, with the hydrophone modeled as a voltage source in series with its own capacitance and resistance) converts the hydrophone's charge output into a voltage, which makes the gain independent of cable length — the feedback resistor and capacitor are sized for unity DC gain and 20 dB of midband gain. Second, an 8th-order Butterworth bandpass filter built from two cascaded 2nd-order Multiple Feedback (MFB) high-pass stages and two cascaded 2nd-order MFB low-pass stages isolates a 35–58 kHz passband around the 45 kHz tone. Third, an inverting output buffer restores the signal to be in-phase with the original acoustic wave (the charge amp and filter stages together apply a net 180° shift), biases it to 1.65 V to center it in a unipolar 0–3.3 V ADC window, and a passive RC feedthrough filter ahead of the ADC suppresses sampling kickback and high-frequency EMI.",
+      "The controller is a 4-layer card that plugs into the main analog board through a PCIe-style edge connector. An STM32H723 digitises the eight channels with its own ADCs: the pinger channels at 500 kS/s and the message channels at 1 MS/s. It has 16 MB of external memory for raw records, an SD card for logging, and USB-C to a Raspberry Pi. Layer 2 is an unbroken ground plane, and no digital track enters the analog corner. For messaging, the modem is used only as a tone generator. The STM32 measures how loud each frequency band is over time, and a decoder on the computer turns the pattern back into an order.",
     technicalDecisions: [
       {
-        title: "Charge amplifier front end instead of a direct voltage amplifier",
+        title: "Digital tracks kept out of the analog corner on every layer",
         decision:
-          "Model the hydrophone as a voltage source behind its own capacitance and resistance, and condition its output with an inverting charge amplifier rather than amplifying the raw sensor voltage directly.",
+          "Give the analog inputs their own corner of the board, with its own 3.3 V supply area, and route every digital signal around it.",
         alternativesConsidered:
-          "A conventional voltage (transimpedance-free) amplifier stage directly on the hydrophone output.",
+          "Leaving the gain-select lines on the processor pins nearest the analog inputs.",
         reasoning:
-          "A charge amplifier's gain is set by the ratio of feedback to sensor capacitance, not by the cable or sensor's absolute impedance, so it stays correct if the hydrophone cable length changes between the bench and the vehicle — a voltage amplifier's gain would drift with exactly that.",
+          "Those pins sat between the crystals and the analog inputs, where no via would fit. Moving four signals to another corner of the processor freed the space, and the lines now enter the analog corner only at their series resistors.",
       },
       {
-        title: "Component values synthesized computationally against the E6 series, not hand-rounded",
+        title: "Drop a message rather than guess it",
         decision:
-          "Write a Python script that sweeps standard E6 capacitor values, solves the MFB design equations for the matching resistors, and rejects any combination that falls outside a practical 1 kΩ–1 MΩ manufacturing range, instead of calculating exact theoretical values and rounding to the nearest stock part afterward.",
-        alternativesConsidered:
-          "Solving the filter equations for exact theoretical component values, then rounding each to the nearest standard part.",
+          "Reject any message whose sync tones do not clearly separate from each other and from silence.",
+        alternativesConsidered: "Always reporting the best match, however weak.",
         reasoning:
-          "The two MFB stages needed for the bandpass response run at Q factors up to 1.3, and rounding continuous values post-hoc drifts the center frequency and Q of a high-Q stage much more than the same rounding error would in a low-Q stage. Anchoring the search to real stock values from the start avoids that drift entirely.",
-      },
-      {
-        title: "Manhattan-style build for the first hardware iteration, not a PCB",
-        decision:
-          "Build the first physical prototype by hand on a copper-clad board scored into isolated copper islands, soldering components point-to-point between islands over a continuous ground plane, rather than laying out and fabricating a PCB first.",
-        alternativesConsidered: "Going straight to PCB layout and fabrication before any hardware existed.",
-        reasoning:
-          "The SPICE model assumes ideal components; a Manhattan build lets the topology be bench-tested and reworked with real hydrophone-driven signals — including a wet test — before committing the tuned component values to a fixed board layout that's expensive to iterate on.",
+          "The order repeats for the whole run, so a dropped message only costs time. A wrong order would send the vehicle to the wrong target.",
       },
     ],
     validationResults: [
       {
-        test: "Charge amplifier AC sweep",
+        test: "Acoustic messaging, 30 messages in a water tub (9 Dec 2026)",
         outcome:
-          "Simulated midband gain of 19.74 dB against a 20.00 dB target (1.28% error), with upper and lower -3 dB corners landing within 2.6–3.7% of their theoretical values.",
+          "27 decoded correctly, 0 wrong, 3 dropped, over 28 minutes with the hydrophone roughly 15 cm from the modem. This was an early version: Hrishikesh's later packet-level decoder recovered all 30 from the same recording, and the final protocol went 28 for 28.",
       },
       {
-        test: "Full-chain AC sweep across the 35–58 kHz passband",
+        test: "Controller board design checks (27 Dec 2026)",
         outcome:
-          "Peak gain came in 7.75% below target (18.45 dB vs. 20.00 dB) and both passband edges landed within about 4–8% of their 35/58 kHz targets, but the resulting -3 dB bandwidth was 28.18 kHz against a 23.00 kHz target — a 22.5% overshoot, the largest error in the whole AC analysis.",
+          "4 layers and 118 parts, with every connection routed, 0 design-rule errors and no differences from the schematic.",
       },
       {
-        test: "Transient response and phase check",
+        test: "Vias in solder pads",
         outcome:
-          "The output tracked the input in phase (after the deliberate 180° restoration in the buffer stage) and sat centered on the 1.65 V bias, at 788.7 mV peak-to-peak against a 950 mV theoretical amplitude.",
-      },
-      {
-        test: "Harmonic rejection with 90 kHz and 135 kHz interferers injected",
-        outcome: "The filter stripped both injected harmonics, leaving a clean 45 kHz tone at the output.",
-      },
-      {
-        test: "10,000-run Monte Carlo tolerance sweep (Gaussian, 1% resistors / 5% capacitors)",
-        outcome:
-          "Worst-case channel-to-channel phase spread at 45 kHz came out to 27°, which the design's own analysis judged workable for short-range passive acoustic localization but non-trivial for TDOA timing precision.",
-      },
-      {
-        test: "Bench bring-up of the Manhattan-style build",
-        outcome:
-          "The hand-built prototype, powered from a battery/buck-boost supply, produced a captured waveform on the oscilloscope confirming the stage chain is alive end-to-end; a basin (wet) test with the assembled frontend has also been run as a first check outside dry-bench conditions.",
+          "Cut from 84 to 16. A via inside a pad can draw solder away from the joint, so 65 were moved beside their pads and 3 redundant ones removed.",
       },
     ],
     failuresAndLessons: [
       {
-        title: "-3 dB bandwidth overshot its target by 22.5%",
+        title: "A clock rollover made a good recording decode as 0 of 30",
         whatHappened:
-          "The simulated passband came out to 28.18 kHz wide against a 23.00 kHz design target — by far the largest error of any measured AC parameter, well beyond the 1.28–8.4% errors everywhere else in the same analysis.",
+          "The 30-message run first decoded nothing at all, although the recording was sound.",
         rootCause:
-          "The bandpass filter's two MFB stages run at Q factors up to 1.3, and high-Q MFB stages are inherently more sensitive to passive component tolerance than low-Q ones — the 1%/5% resistor and capacitor tolerances used compound across four cascaded 2nd-order stages instead of averaging out.",
-        resolved: false,
+          "The board's 32-bit microsecond counter restarts every 71.6 minutes, and the restart fell inside the run.",
+        resolved: true,
         resolutionOrNextStep:
-          "Tighter-tolerance components, or re-deriving the filter with a Leapfrog topology (which is inherently less tolerance-sensitive than cascaded MFB stages), are the two directions flagged for reducing this before it becomes a hardware problem.",
+          "The software now accounts for the restart. The same recording then gave 27 correct, 0 wrong and 3 dropped.",
       },
       {
-        title: "Group delay was never optimized for, and it shows",
+        title: "All three drops fell in bursts of electrical interference",
         whatHappened:
-          "The simulated chain carries roughly 9 µs of group delay, which a Butterworth response — chosen for its maximally flat magnitude and steep rolloff — does not control for.",
+          "The three lost messages each coincided with extra noise in the upper frequency band.",
         rootCause:
-          "Butterworth was picked to guarantee stopband rejection of thruster and EMI noise well outside 45 kHz, and that objective was prioritized over phase linearity at design time.",
+          "Not established. The noise also appears on an input with no hydrophone, so it is electrical rather than sound. A ground loop through the water and the modem's supply are the suspects.",
         resolved: false,
         resolutionOrNextStep:
-          "A Bessel-Butterworth hybrid filter is the planned fix — it trades some of the current stopband steepness for a flatter group delay, which matters directly once TDOA localization starts timing arrivals across channels.",
+          "Repeat the silent recording with the modem fully powered off to separate the two suspects.",
       },
       {
-        title: "Hardware is still a hand-built prototype, not a fabricated board",
+        title: "Some fast tracks still lack solid ground beside them",
         whatHappened:
-          "The only physical version of this frontend that exists is the Manhattan-style build: components soldered point-to-point onto copper islands, with no solder mask, no controlled trace impedance, and no fixed component placement.",
+          "A check on 27 December found 100.6 mm of 235 mm of fast inner-layer track without ground copper on the layer below.",
         rootCause:
-          "SPICE validation was the deliverable at the design stage; PCB fabrication was deliberately deferred so the topology and tuned component values could be proven point-to-point first, where a wiring mistake costs a rework instead of a re-fabrication.",
+          "The inner power layer also carries signals, and there was no room to move the memory and SD card tracks to the outer layers.",
         resolved: false,
         resolutionOrNextStep:
-          "Lay out and fabricate a PCB once the Manhattan build's bring-up and wet testing are fully characterized, to get a real read on noise performance the hand-built ground plane can't guarantee.",
+          "Listed as must-fix before the board is ordered, along with a decision on the last 16 vias in pads.",
       },
     ],
     whatsNext:
-      "PCB layout to replace the Manhattan prototype, a Bessel-Butterworth hybrid redesign to fix the group delay, tighter-tolerance or Leapfrog-topology component selection to close the bandwidth gap, and — once the analog front end is trusted — the DSP and Time Difference of Arrival (TDOA) localization work on FPGA that this whole stack exists to feed.",
+      "Clear the remaining must-fix routing items, have the controller board made, and test it with the front end and hydrophones in water.",
+  },
+  {
+    slug: "dvl-mounting-fault",
+    domainTags: ["Root-Cause Analysis", "State Estimation", "Marine Robotics"],
+    executiveSummary:
+      "Makara measures its speed over the pool floor with a sensor called a DVL. In a log recorded on 5 November 2026, the vehicle's software believed the DVL faced straight ahead. It was actually mounted turned by 135°. Nothing raised an error, because every position estimate used the same wrong angle and so they agreed with each other.",
+    problemAndRequirements:
+      "The team reported that the DVL looked misaligned. The question was whether the recorded data could prove it and give the angle. There was no ground truth to compare against: no GPS underwater, and no measured path.",
+    systemArchitecture:
+      "The check uses a fact that has to hold whatever the vehicle does: when its speed changes, the IMU must feel a matching acceleration. Swastik wrote a short fit that rotates the DVL readings through candidate angles and finds the one where the two sensors agree best. It needs no reference position, only the two sensors' own data.",
+    validationResults: [
+      {
+        test: "Faulty log, 5 November",
+        outcome:
+          "Best fit at −135° against the 0° in the vehicle's configuration. The mismatch between the two sensors fell from 0.1166 to 0.0763 m/s².",
+      },
+      {
+        test: "Control: a second log with the correct angle configured, 11 November",
+        outcome:
+          "The fit gave −131° against a configured −135°, so the method recovers a known angle to within about 4°.",
+      },
+      {
+        test: "Effect of the correction",
+        outcome:
+          "Extreme DVL outliers fell from 7.4 % to 3.9 %, and heading drift relative to the reference sensor fell from 21.2° to 4.3°. The vehicle's own estimator turned out to be about 4 m from the corrected track.",
+      },
+    ],
+    failuresAndLessons: [
+      {
+        title: "Agreement between estimators was mistaken for accuracy",
+        whatHappened:
+          "Before the correction, the new filter and the vehicle's own estimator agreed to within about 0.4 m, which looked like a good result.",
+        rootCause:
+          "Both read the same wrong mounting angle, so they shared the same error. Much of the data first written off as DVL outliers was the mounting too.",
+        resolved: true,
+        resolutionOrNextStep:
+          "The angle is now an explicit part of the filter and is checked against the data. The original results were kept beside the corrected ones, so the comparison can be repeated.",
+      },
+      {
+        title: "Absolute accuracy is still unknown",
+        whatHappened:
+          "The corrected tracks are consistent with the sensors, but there is no measured path to score them against.",
+        rootCause: "Neither recorded log includes ground truth.",
+        resolved: false,
+        resolutionOrNextStep: "Record a run over a measured course.",
+      },
+    ],
+    links: [
+      {
+        label: "GitHub — AUV_Control",
+        url: "https://github.com/dr-paradox-design/AUV_Control",
+      },
+    ],
   },
   /* Links only. The neuron card's figures needed a page, and a page is
      where links live; the write-up itself is the repo README, so nothing
@@ -827,11 +788,11 @@ export const projectDetails: ProjectDetail[] = [
     domainTags: ["Control Theory", "Marine Robotics", "Numerical Simulation", "State Estimation"],
     /* This page is the simulator write-up. The card now covers all three
        Makara strands, so the summary opens by placing the simulator among
-       them and the links point at the other two repos. The estimator and LQI
+       them and the link points at the estimator repo (the LQI repo is private). The estimator and LQI
        have no write-up of their own here; their numbers come from their
        READMEs and must keep those READMEs' caveats. */
     executiveSummary:
-      "This page covers the simulator, one of three strands of Swastik's work on Makara, the team's AUV; the other two are a state estimator tested on the vehicle's recorded logs and an LQI controller with its thrust layer, both linked below. The simulator is a 6-DOF nonlinear model for a BlueROV2-Heavy class underwater vehicle, written to be trusted rather than merely to run. The plant, environment, and a fixed-step simulator driving a discrete controller sit behind a seven-suite validation testbench that checks the model against closed-form solutions, conservation laws, frame invariance, and a second independent implementation. Every check reports a number rather than a pass/fail, so a margin can be watched degrading before it crosses a tolerance. Runs unmodified in MATLAB and GNU Octave with no toolboxes.",
+      "This page covers the simulator, one of three strands of Swastik's work on Makara, the team's AUV; the other two are a state estimator tested on the vehicle's recorded logs and an LQI controller with its thrust layer, the first linked below. The simulator is a 6-DOF nonlinear model for a BlueROV2-Heavy class underwater vehicle, written to be trusted rather than merely to run. The plant, environment, and a fixed-step simulator driving a discrete controller sit behind a seven-suite validation testbench that checks the model against closed-form solutions, conservation laws, frame invariance, and a second independent implementation. Every check reports a number rather than a pass/fail, so a margin can be watched degrading before it crosses a tolerance. Runs unmodified in MATLAB and GNU Octave with no toolboxes.",
     problemAndRequirements:
       "A vehicle simulator is only worth as much as the confidence that its physics are right, and the usual failure mode is a model that looks plausible, runs clean, and is quietly wrong — a sign error in a Coriolis term or a mis-tracked relative velocity produces trajectories that pass the eye test. The requirement was a plant whose correctness is established by independent evidence before any controller result is quoted from it, and which fails loudly when a change breaks the physics rather than silently degrading.",
     systemArchitecture:
@@ -949,10 +910,6 @@ export const projectDetails: ProjectDetail[] = [
       {
         label: "Estimator — AUV_Control",
         url: "https://github.com/dr-paradox-design/AUV_Control",
-      },
-      {
-        label: "LQI & thrust layer — makara_lqr",
-        url: "https://github.com/auvnitrkl/makara_lqr",
       },
     ],
   },

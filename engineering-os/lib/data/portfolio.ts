@@ -78,7 +78,8 @@ import neuronSchematic from "@/public/projects/neuron-schematic.webp";
 import neuronBlockDiagram from "@/public/projects/neuron-block-diagram.webp";
 import riscvSingleCycleDatapath from "@/public/projects/riscv-single-cycle-datapath.webp";
 
-export type WorkStatus = "complete" | "ongoing" | "upcoming";
+/** "design" = the design work has stopped and nothing was fabricated. */
+export type WorkStatus = "complete" | "ongoing" | "upcoming" | "design";
 
 /** Relative weight in the profile — drives ordering and emphasis, not truth. */
 export type WorkTier = "flagship" | "major" | "supporting" | "foundational";
@@ -190,6 +191,12 @@ export interface WorkItem {
    * would otherwise render as a dead card, which undersells it.
    */
   repoUrl?: string;
+  /**
+   * Set when the card tells one episode of another project (that project's
+   * slug). It gets its own page but is not counted as a separate build in
+   * `portfolioStats`.
+   */
+  episodeOf?: string;
 }
 
 /** Domain order used for grouping in the UI. */
@@ -230,7 +237,7 @@ export const workItems: WorkItem[] = [
       "VectorNav VN-200",
       "Teledyne DVL",
     ],
-    context: "Team Tiburon — Team Captain & Firmware Lead",
+    context: "Team Tiburon — Captain (until Oct 2026) & Firmware Lead",
     slug: "tiburon-auv",
     /* Build-up order: pool validation, then the bench/debug setup, then the
        competition itself — team photo as the cover, banner last since it is
@@ -315,6 +322,30 @@ export const workItems: WorkItem[] = [
         src: makaraT200LagTest,
         alt: "Three stacked plots over about 210 seconds: throttle command steps with the fitted lag in milliseconds printed at each step, the measured RPM following them, and thrust computed from RPM in newtons.",
         caption: "In-water T200 lag test",
+      },
+    ],
+  },
+  {
+    title: "The 135° Sensor Fault",
+    domain: "Autonomous Systems & Robotics",
+    status: "complete",
+    tier: "major",
+    /* The team reported the misalignment first; his fit confirmed it and put
+       a number on it (AUV_Control real_data/README.md). Don't write that he
+       discovered it unaided. */
+    summary:
+      "Two position estimators agreed with each other and were both wrong: Makara's velocity sensor (DVL) was mounted 135° from where the software said it was. The team suspected the mounting; Swastik confirmed and measured it from the recorded data alone, by finding the rotation at which the DVL's velocity changes match the IMU's acceleration.",
+    technologies: ["Python", "Root-cause analysis", "IMU", "DVL", "ESKF", "ROS 2"],
+    context: "Team Tiburon — Makara AUV",
+    slug: "dvl-mounting-fault",
+    episodeOf: "auv-sim",
+    mediaKind: "figures",
+    images: [
+      {
+        src: makaraEskfTrajectories,
+        alt: "North-versus-east plot of four estimated tracks over the 0–1250 s segment of a recorded log, aligned at the start: robot_localization in orange, DVL dead reckoning dashed grey, the ESKF in blue and the Python EKF in green. The blue, green and grey tracks stay near each other while the orange track takes a visibly different path.",
+        caption: "Recorded log: ESKF vs robot_localization (no ground truth)",
+        cover: true,
       },
     ],
   },
@@ -408,12 +439,14 @@ export const workItems: WorkItem[] = [
       },
       {
         src: eyantraTeammates,
-        alt: "The two-person team standing together against a dark backdrop",
-        caption: "The two of us",
+        /* Team size is unconfirmed (certificate names four), so the wording
+           only says what is in the frame. */
+        alt: "Two members of the team standing together against a dark backdrop",
+        caption: "Two of the team",
       },
       {
         src: eyantraCompetitionDay,
-        alt: "The two of us in a lift on competition day, lanyards on, carrying the drone box",
+        alt: "Two members of the team in a lift on competition day, lanyards on, carrying the drone box",
         caption: "Competition day",
       },
     ],
@@ -583,7 +616,7 @@ export const workItems: WorkItem[] = [
        is a normal and defensible split, but it is the opposite of what the
        sentence claimed, and the claim was the more impressive one. */
     summary:
-      "Two custom AXI4-Lite peripherals on a Zynq-7000 ZedBoard — a UART front end for the GPS and an I2C master for the IMU — feeding a C fusion pipeline that outputs orientation and local position at 100 Hz. Implemented in Vivado at 100 MHz with setup and hold both met, in roughly 1.4% of the device's LUTs. Validated hardware-in-the-loop, including a ~50 m outdoor trajectory logged against a GPS reference.",
+      "Two custom AXI4-Lite peripherals on a Zynq-7000 ZedBoard — a UART front end for the GPS and an I2C master for the IMU — feeding a C fusion pipeline that outputs orientation and local position at 100 Hz. A team project with Divyansh Tripathi and Soham; Swastik's part was the fusion maths. Implemented in Vivado at 100 MHz with setup and hold both met, in roughly 1.4% of the device's LUTs. Validated hardware-in-the-loop, including a ~50 m outdoor trajectory logged against a GPS reference.",
     technologies: [
       "Zynq-7000",
       "AXI4-Lite",
@@ -593,6 +626,7 @@ export const workItems: WorkItem[] = [
       "Kalman filter",
       "MPU6050",
     ],
+    context: "Team hackathon project — fusion maths",
     slug: "fpga-sensor-fusion",
     /* `repoUrl` moved to this project's `links` in projects.ts when the slug
        was added — a slugged card is a link, so the two cannot coexist and
@@ -613,16 +647,6 @@ export const workItems: WorkItem[] = [
   },
 
   // ── Analog, Mixed-Signal & Instrumentation ──────────────────────
-  {
-    title: "Embedded SAR ADC Platform",
-    domain: "Analog, Mixed-Signal & Instrumentation",
-    status: "complete",
-    tier: "flagship",
-    summary:
-      "Mixed-signal acquisition board: a 6-layer PCB carrying the analog front end, a Verilog FSM sequencing the SAR conversion, and DMA-driven STM32 capture firmware, benchmarked with spectral analysis.",
-    technologies: ["STM32", "Verilog", "6-layer PCB", "DMA", "SPI", "FFT"],
-    slug: "embedded-sar-adc",
-  },
   {
     title: "Analog ReLU Neuron on SKY130",
     domain: "Analog, Mixed-Signal & Instrumentation",
@@ -672,44 +696,48 @@ export const workItems: WorkItem[] = [
     domain: "Analog, Mixed-Signal & Instrumentation",
     status: "ongoing",
     tier: "flagship",
+    /* Swastik's part only: the STM32H723 controller card and the early
+       bench work on acoustic messaging. The analog front end, its report and
+       its 10,000-run Monte Carlo are Hrishikesh Acharyya's; name him and
+       don't quote those results as Swastik's. Board figures: auvnitrkl/Acoustics,
+       branch acustics-pcb, 2026-12-27. Messaging figures: run
+       R9_20261209_020658 in the SBSP repo. Both repos are private. */
     summary:
-      "Analog front end for acquiring the 45 kHz tone from an underwater locator beacon, for the Tiburon AUV's acoustic homing: a charge amplifier feeding an 8th-order Butterworth bandpass filter and an inverting output buffer with an ADC kickback filter. SPICE-validated — component values solved computationally against the E6 capacitor series, confirmed with AC, transient, and a 10,000-run Monte Carlo tolerance analysis — then built as a Manhattan-style hardware prototype and bench-tested. DSP and TDOA localization on FPGA are next.",
+      "Underwater listening for Team Tiburon's AUV, built with Hrishikesh Acharyya, who designed the analog front end. Swastik's part is the 8-channel controller board, a 4-layer STM32H723 card with 118 parts that digitises the hydrophone signals, and early bench work on sending messages through water as sound: 27 of 30 decoded, 0 wrong, 3 dropped. The board is routed and passes DRC with 0 errors; it has not been fabricated yet.",
     technologies: [
-      "LTspice",
-      "Charge amplifier",
-      "MFB Butterworth filter",
-      "Piezoelectric hydrophone",
+      "STM32H723",
+      "4-layer PCB",
+      "KiCad",
+      "Embedded C",
       "Python",
+      "Hydrophones",
       "DSP",
-      "FPGA",
     ],
-    context: "Team Tiburon — analog frontend design & bring-up",
+    context: "Team Tiburon — controller board & messaging",
     slug: "acoustic-processing-stack",
-    /* Build order: fabricate, power it, bring it up on the bench, then the
-       wet test — the bench shot is the cover because it is the one frame
-       that shows the actual design decision (a clean captured tone) paying
-       off, not just hardware sitting on a table. */
+    /* Photos of the first-revision front end, which is Hrishikesh's design,
+       so each caption says whose it is. */
     images: [
       {
         src: acousticFrontendManhattanBuild,
         alt: "Close-up of the analog frontend built Manhattan-style: op-amp ICs and passive components soldered onto individual copper islands scored into a copper-clad board, wired point-to-point",
-        caption: "Manhattan-style hardware build",
+        caption: "First front-end prototype (Hrishikesh Acharyya's design)",
       },
       {
         src: acousticFrontendPowerSupply,
         alt: "The Manhattan-style board wired to a small buck/boost converter module, powered by two loose battery cells",
-        caption: "Bench power supply",
+        caption: "Powering the front-end prototype",
       },
       {
         src: acousticFrontendBenchBringup,
         alt: "The board connected to a microcontroller, with a Rigol oscilloscope beside it displaying a captured sine-wave signal",
-        caption: "Bench bring-up on the oscilloscope",
+        caption: "Front-end prototype on the oscilloscope",
         cover: true,
       },
       {
         src: acousticFrontendWetTest,
         alt: "A basin of water used as an ad hoc test tank, with a sealed probe partly submerged and wires running to the board and a laptop on the floor",
-        caption: "Wet test setup",
+        caption: "Front-end prototype, wet test",
       },
     ],
   },
@@ -728,13 +756,13 @@ export const workItems: WorkItem[] = [
   {
     title: "Flight Controller PCB",
     domain: "Embedded Systems & Firmware",
-    /* Swastik, 2026-12-24: "its actually over". Marked complete on his word.
-       The summary no longer says layout is in progress, but it doesn't claim
-       fabrication or bring-up either — nothing records those. */
-    status: "complete",
+    /* Swastik, 2026-12-24: "its actually over". The work has stopped, but the
+       board has no outline, 336 open DRC violations and was never made, so
+       "complete" would mislead: the status says design only. */
+    status: "design",
     tier: "major",
     summary:
-      "Four-layer flight controller board designed in KiCad around an STM32H743, carrying an ESP32-S3 co-processor, dual redundant IMUs, and a USB/battery power-path management chain.",
+      "Four-layer flight controller designed in KiCad around an STM32H743, carrying an ESP32-S3 co-processor, dual redundant IMUs, and a USB/battery power-path management chain. Designed with Aman Sagar and Prasanmit Nath. Design only: the board has not been fabricated, and the outline and design-rule clean-up are unfinished.",
     technologies: [
       "KiCad",
       "STM32H743",
@@ -853,19 +881,18 @@ export const technicalThreads: TechnicalThread[] = [
       "Board-level instrumentation escalating into analog architecture design.",
     chain: [
       "ESP32 oscilloscope & ZMPT sensing",
-      "SAR ADC platform (6-layer PCB, FSM, DMA)",
-      "Acoustic analog backend",
+      "8-channel acoustic controller board (STM32H723)",
       "Analog ReLU neuron (SKY130, to GDS)",
     ],
   },
   {
     title: "Digital design escalation",
     insight:
-      "From a single conversion state machine up to a full pipelined processor.",
+      "From a single-cycle datapath to a pipeline that resolves its own hazards.",
     chain: [
-      "Verilog SAR control FSM",
-      "FPGA sensor fusion",
-      "Pipelined RISC-V CPU",
+      "Single-cycle RV32I core",
+      "5-stage pipeline",
+      "Forwarding, stall & flush in hardware",
     ],
   },
   {
@@ -976,12 +1003,13 @@ export const internships: Internship[] = [
       "1D LiDAR",
     ],
   },
-  /* Swastik has confirmed this one, but not yet the lab, focus, dates or
-     stack — and it is on neither his resume nor anywhere else in this repo,
-     so there is nothing to derive it from. Named and counted now; fill the
-     rest in when he supplies it rather than guessing at it. */
+  /* Details from Swastik (2026-12-29), who holds the certificate. Add a link
+     to it here once he supplies the file. */
   {
     organisation: "NALCO",
+    period: "July 2026",
+    lab: "Electrical Department",
+    details: ["Rated Excellent on the internship certificate."],
   },
 ];
 
@@ -991,7 +1019,9 @@ export const internships: Internship[] = [
    "Captain & Engineering Lead". The Tiburon card and profile bio say
    "Team Captain & Firmware Lead" — the two titles still need reconciling
    once Swastik picks one; until then this entry follows the resume, since
-   it is what an application sends. Details are the resume lines that don't
+   it is what an application sends. The dates are newer than that PDF
+   (Swastik, 2026-12-29): joined Dec 2024, captain until Oct 2026, now
+   mentor. Details are the resume lines that don't
    contradict the Tiburon case study; the resume's "documented root-cause
    resolution" and "handling reaction-torque" claims are left out because
    the case study lists reaction torque as an open failure. */
@@ -1006,10 +1036,11 @@ export interface LeadershipRole {
 
 export const leadership: LeadershipRole[] = [
   {
-    role: "Captain & Engineering Lead",
+    role: "Mentor, formerly Captain & Engineering Lead",
     organisation: "Team Tiburon (AUV), NIT Rourkela",
-    period: "Oct 2024 – Present",
+    period: "Dec 2024 – Present",
     details: [
+      "Joined in December 2024, captain until October 2026, and now a mentor to the team.",
       "Led the team's AUV to Finalist standing at SAUVC 2026 in Sanya, China, among 52 university teams from 16 countries.",
       "Directed a multidisciplinary team across mechanical, electronics, firmware and controls.",
     ],
@@ -1026,7 +1057,7 @@ export interface Workshop {
 
 export const workshops: Workshop[] = [
   { title: "Semiconductor Manufacturing", host: "IISc" },
-  { title: "CENS Summer School", host: "IISc" },
+  { title: "CeNSE Summer School", host: "IISc" },
   { title: "Advanced PV Technology", host: "Workshop" },
   { title: "Microcontroller Lab (EE3472)", host: "NIT Rourkela — 8051 coursework" },
 ];
@@ -1058,7 +1089,7 @@ export const memberships: Membership[] = [
 export const portfolioStats = [
   {
     label: "Projects & builds",
-    value: String(workItems.filter((w) => w.status !== "upcoming").length),
+    value: String(workItems.filter((w) => w.status !== "upcoming" && !w.episodeOf).length),
   },
   {
     label: "Technical domains",

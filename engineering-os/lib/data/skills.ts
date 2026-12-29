@@ -73,8 +73,7 @@ export const skills: SkillCategory[] = [
       {
         name: "RTL Design",
         children: [
-          { name: "Verilog HDL", note: "SAR ADC control FSM, RISC-V CPU" },
-          { name: "Finite state machine design", note: "Cycle-accurate SAR sequencing" },
+          { name: "Verilog HDL", note: "RISC-V CPU" },
           { name: "Pipelined microarchitecture", note: "5-stage RV32I: forwarding, stall, flush" },
         ],
       },
@@ -91,7 +90,7 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "Pynq Z2" },
           { name: "AMD Kria KR260", note: "Edge AI acceleration" },
-          { name: "Zynq-7000 (ZedBoard)", note: "AXI4-Lite UART GPS + I2C IMU peripherals" },
+          { name: "Zynq-7000 (ZedBoard)", note: "Team GPS + IMU fusion project" },
         ],
       },
     ],
@@ -99,12 +98,11 @@ export const skills: SkillCategory[] = [
   {
     category: "Analog & Mixed-Signal",
     icon: "wave",
-    description: "Front-end design, PCB signal integrity, and data conversion",
+    description: "PCB design, signal integrity, and data conversion",
     skills: [
       {
         name: "Data Conversion",
         children: [
-          { name: "SAR ADC architecture", note: "Verilog-sequenced conversion" },
           { name: "ADC sampling theory" },
           { name: "AD7606C-18 ADC", note: "SPI, DMA, SD card logging on RP2040" },
         ],
@@ -113,20 +111,16 @@ export const skills: SkillCategory[] = [
         name: "PCB & Signal Integrity",
         children: [
           { name: "KiCad", note: "Schematic capture and multi-layer layout" },
-          { name: "6-layer PCB design", note: "Analog/digital domain isolation" },
-          { name: "4-layer PCB design", note: "STM32H743 flight controller" },
+          { name: "4-layer PCB design", note: "8-channel acoustic controller, flight controller" },
           { name: "Power management integration" },
           { name: "Grounding & return-path design" },
-          { name: "Analog front-end design" },
           { name: "Signal conditioning circuits" },
-          { name: "Active filter design", note: "8th-order Butterworth bandpass, 10,000-run Monte Carlo" },
         ],
       },
       {
         name: "Measurement & Isolation",
         children: [
           { name: "Transformer-based isolation", note: "ZMPT101B AC sensing" },
-          { name: "Noise-floor characterisation", note: "Spectral comparison of board revisions" },
         ],
       },
     ],
@@ -139,7 +133,7 @@ export const skills: SkillCategory[] = [
       {
         name: "Microcontrollers",
         children: [
-          { name: "STM32", note: "SAR ADC project, DMA firmware" },
+          { name: "STM32", note: "STM32H723 dual-ADC capture firmware" },
           { name: "ESP32", note: "Test equipment suite, oscilloscope, NVM work" },
           { name: "RP2040 / RP2350", note: "Tiburon AUV firmware" },
           { name: "8051", note: "EE3472 Microcontroller Lab, NIT Rourkela" },
@@ -148,7 +142,7 @@ export const skills: SkillCategory[] = [
       {
         name: "Peripherals & Interfaces",
         children: [
-          { name: "DMA-driven acquisition", note: "Decoupled capture from CPU execution" },
+          { name: "DMA-driven acquisition", note: "Coherent dual-ADC capture on STM32H723" },
           { name: "SPI" },
           { name: "UART / RS-232", note: "DVL interface via MAX3232" },
           { name: "Non-volatile memory", note: "ESP32 NVM access and modification" },
@@ -208,7 +202,7 @@ export const skills: SkillCategory[] = [
       { name: "C++", note: "Arduino-Pico core, RP2350 firmware" },
       { name: "Python", note: "Control daemons, tooling, ROS2 nodes" },
       { name: "MATLAB", note: "Thrust allocation matrix, SVD, control design" },
-      { name: "Verilog", note: "SAR ADC FSM, RISC-V CPU" },
+      { name: "Verilog", note: "RISC-V CPU" },
       { name: "SPICE", note: "ngspice and LTspice netlists, testbenches" },
       { name: "TypeScript", note: "Engineering-OS portfolio site" },
     ],
@@ -251,7 +245,7 @@ export const skills: SkillCategory[] = [
       {
         name: "Signal Processing",
         children: [
-          { name: "FFT & spectral analysis", note: "SAR ADC benchmarking" },
+          { name: "FFT & spectral analysis", note: "Acoustic modem band and packet analysis" },
           { name: "Digital filtering", note: "Lowpass filter on pressure sensor" },
         ],
       },

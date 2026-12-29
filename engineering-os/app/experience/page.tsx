@@ -99,7 +99,7 @@ export default function ExperiencePage() {
                 ) : null}
 
                 {role.details?.length ? (
-                  <ul className="mb-5 space-y-1.5">
+                  <ul className="mb-5 space-y-1.5 last:mb-0">
                     {role.details.map((detail) => (
                       <li
                         key={detail}

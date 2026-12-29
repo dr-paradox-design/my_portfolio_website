@@ -17,7 +17,7 @@ export const profile = {
   tagline:
     "Building intelligent autonomous systems from the silicon up — chip design, embedded electronics, control theory, and robotics.",
 
-  bio: "Final-year Electrical Engineering student at NIT Rourkela, team captain of Team Tiburon (AUV robotics), and firmware lead. I work at the intersection of embedded systems and control theory — writing firmware that runs on hardware I've designed and understanding why the math says what it does. Currently targeting roles in chip design and semiconductor fabrication, alongside embedded systems.",
+  bio: "Final-year Electrical Engineering student at NIT Rourkela, and a mentor and former captain of Team Tiburon (AUV robotics), where I led the firmware. I work at the intersection of embedded systems and control theory — writing firmware that runs on hardware I've designed and understanding why the math says what it does. Currently targeting roles in chip design and semiconductor fabrication, alongside embedded systems.",
 
   /**
    * Home-page stats now live in `lib/data/portfolio.ts` as `portfolioStats`,

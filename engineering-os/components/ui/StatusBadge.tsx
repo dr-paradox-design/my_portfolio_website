@@ -13,6 +13,7 @@ export const STATUS_LABELS: Record<WorkStatus, string> = {
   complete: "Complete",
   ongoing: "Ongoing",
   upcoming: "Upcoming",
+  design: "Design, not fabricated",
 };
 
 const styles: Record<WorkStatus, { badge: boolean; className: string }> = {
@@ -23,6 +24,10 @@ const styles: Record<WorkStatus, { badge: boolean; className: string }> = {
     className: "border-copper-600 text-copper-300",
   },
   upcoming: {
+    badge: true,
+    className: "border-board-700 text-board-400",
+  },
+  design: {
     badge: true,
     className: "border-board-700 text-board-400",
   },
