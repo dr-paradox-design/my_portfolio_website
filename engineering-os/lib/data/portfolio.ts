@@ -395,7 +395,7 @@ export const workItems: WorkItem[] = [
     summary:
       "Indoor warehouse automation and navigation stack, developed simulation-first in Gazebo and deployed headless to a Raspberry Pi.",
     technologies: ["ROS2", "Gazebo", "Python", "Raspberry Pi", "systemd"],
-    context: "e-Yantra",
+    context: "e-Yantra 2024–25 — team of four",
     slug: "warehouse-drone",
     /* Ordered as the project happened — first task, then simulation and
        tuning, then the airframe, the test arena, the team, and competition
@@ -432,8 +432,7 @@ export const workItems: WorkItem[] = [
       },
       {
         src: eyantraTeammates,
-        /* Team size is unconfirmed (certificate names four), so the wording
-           only says what is in the frame. */
+        /* The certificate names a team of four; this shows two of them. */
         alt: "Two members of the team standing together against a dark backdrop",
         caption: "Two of the team",
       },
@@ -950,7 +949,7 @@ export const competitions: Achievement[] = [
   },
   {
     name: "e-Yantra Robotics Competition",
-    result: "Finalist — Rank 5",
+    result: "Finalist — 5th of 834 teams",
     status: "complete",
     related: "Autonomous Warehouse Drone",
   },
@@ -988,6 +987,7 @@ export interface Internship {
   focus?: string;
   details?: string[];
   technologies?: string[];
+  certificateUrl?: string;
 }
 
 export const internships: Internship[] = [
@@ -1009,13 +1009,17 @@ export const internships: Internship[] = [
       "1D LiDAR",
     ],
   },
-  /* Details from Swastik (2026-12-29), who holds the certificate. Add a link
-     to it here once he supplies the file. */
+  /* Dates, department and rating are from the certificate (1–31 July 2026);
+     the topics are from Swastik's own resume. */
   {
     organisation: "NALCO",
     period: "July 2026",
     lab: "Electrical Department",
-    details: ["Rated Excellent on the internship certificate."],
+    details: [
+      "One month of vocational training at the alumina refinery in Damanjodi, rated Excellent.",
+      "Covered variable-frequency drives, PLC-based control panels, high-voltage motor maintenance and insulation testing.",
+    ],
+    certificateUrl: "https://drive.google.com/file/d/1GjSuN473afztGNW-BlG8C_fWo4lIXS79/view",
   },
 ];
 
@@ -1059,11 +1063,24 @@ export const leadership: LeadershipRole[] = [
 export interface Workshop {
   title: string;
   host: string;
+  /** As printed on the certificate. */
+  period?: string;
+  certificateUrl?: string;
 }
 
 export const workshops: Workshop[] = [
-  { title: "Semiconductor Manufacturing", host: "IISc" },
-  { title: "CeNSE Summer School", host: "IISc" },
+  {
+    title: "Foundational Workshop on Semiconductor Manufacturing",
+    host: "IISc CeNSE, online",
+    period: "13–21 Aug 2026",
+    certificateUrl: "https://drive.google.com/file/d/1MLELBjL-KU8l20yD24QhbcMu13Js3OPa/view",
+  },
+  {
+    title: "CeNSE Summer School on Semiconductor Technology",
+    host: "IISc CeNSE, online",
+    period: "8–19 Jun 2026",
+    certificateUrl: "https://drive.google.com/file/d/1A-OL_kfNzHY6wgjGmYGIRVIZUKUxzT1h/view",
+  },
   { title: "Advanced PV Technology", host: "Workshop" },
   { title: "Microcontroller Lab (EE3472)", host: "NIT Rourkela — 8051 coursework" },
 ];

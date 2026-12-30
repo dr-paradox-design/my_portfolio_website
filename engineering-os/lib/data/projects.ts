@@ -264,7 +264,7 @@ export const projectDetails: ProjectDetail[] = [
     slug: "warehouse-drone",
     domainTags: ["Robotics", "ROS2", "Simulation"],
     executiveSummary:
-      "An indoor autonomy stack for a warehouse-style drone, built for the e-Yantra competition. Navigation and mission logic were developed against a Gazebo model first, then deployed to a headless Raspberry Pi, with ROS2 node boundaries chosen so individual pieces could be tested and replaced independently.",
+      "An indoor autonomy stack for a warehouse-style drone, built for the e-Yantra competition by a team of four: Swastik, Aditya Rout, Sahil Kumar Singh and Priyaranjan Rout. Navigation and mission logic were developed against a Gazebo model first, then deployed to a headless Raspberry Pi, with ROS2 node boundaries chosen so individual pieces could be tested and replaced independently.",
     problemAndRequirements:
       "Indoor flight rules out GPS and leaves little room for error — a failed waypoint means a collision, not a slow drift. The stack needed repeatable waypoint navigation in a constrained environment, mission logic that could be exercised without risking hardware, and a deployment story that survived running unattended on an embedded board.",
     systemArchitecture:

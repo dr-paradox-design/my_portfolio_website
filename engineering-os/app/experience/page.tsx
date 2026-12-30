@@ -121,6 +121,18 @@ export default function ExperiencePage() {
                     ))}
                   </div>
                 ) : null}
+
+                {role.certificateUrl ? (
+                  <a
+                    href={role.certificateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Certificate: ${role.organisation}`}
+                    className="mt-3 inline-block text-sm font-medium text-copper-400 transition-colors hover:text-copper-300"
+                  >
+                    View certificate ↗
+                  </a>
+                ) : null}
               </div>
             ))}
           </div>
@@ -203,7 +215,19 @@ export default function ExperiencePage() {
                 <p className="text-sm font-medium text-board-50">{workshop.title}</p>
                 <p className="mt-0.5 font-mono text-xs text-board-500">
                   {workshop.host}
+                  {workshop.period ? ` · ${workshop.period}` : null}
                 </p>
+                {workshop.certificateUrl ? (
+                  <a
+                    href={workshop.certificateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Certificate: ${workshop.title}`}
+                    className="mt-3 inline-block text-sm font-medium text-copper-400 transition-colors hover:text-copper-300"
+                  >
+                    View certificate ↗
+                  </a>
+                ) : null}
               </div>
             ))}
           </div>
