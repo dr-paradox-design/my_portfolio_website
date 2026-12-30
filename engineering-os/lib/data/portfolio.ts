@@ -608,7 +608,7 @@ export const workItems: WorkItem[] = [
        is a normal and defensible split, but it is the opposite of what the
        sentence claimed, and the claim was the more impressive one. */
     summary:
-      "Two custom AXI4-Lite peripherals on a Zynq-7000 ZedBoard — a UART front end for the GPS and an I2C master for the IMU — feeding a C fusion pipeline that outputs orientation and local position at 100 Hz. A team project with Divyansh Tripathi and Shrimay Sarangi; Swastik's part was the fusion maths. Implemented in Vivado at 100 MHz with setup and hold both met, in roughly 1.4% of the device's LUTs. Validated hardware-in-the-loop, including a ~50 m outdoor trajectory logged against a GPS reference.",
+      "Two custom AXI4-Lite peripherals on a Zynq-7000 ZedBoard — a UART front end for the GPS and an I2C master for the IMU — feeding a C fusion pipeline that outputs orientation and local position at 100 Hz. A team project with Divyansh Tripathi and Shrimay Sarangi, who wrote the fusion maths. Implemented in Vivado at 100 MHz with setup and hold both met, in roughly 1.4% of the device's LUTs. Validated hardware-in-the-loop, including a ~50 m outdoor trajectory logged against a GPS reference.",
     technologies: [
       "Zynq-7000",
       "AXI4-Lite",
@@ -618,7 +618,9 @@ export const workItems: WorkItem[] = [
       "Kalman filter",
       "MPU6050",
     ],
-    context: "Team hackathon project — fusion maths",
+    /* Swastik, 2026-12-30: the fusion maths is Shrimay's, and no commit in the
+       repo is his own. His part is not recorded; ask before stating one. */
+    context: "Team hackathon project",
     slug: "fpga-sensor-fusion",
     /* `repoUrl` moved to this project's `links` in projects.ts when the slug
        was added — a slugged card is a link, so the two cannot coexist and
@@ -872,11 +874,10 @@ export const technicalThreads: TechnicalThread[] = [
   {
     title: "GPS-denied state estimation",
     insight:
-      "The same core problem — estimating pose with no absolute reference — solved across underwater, aerial, and hardware-accelerated implementations.",
+      "The same core problem — estimating pose with no absolute reference — solved for underwater and aerial vehicles.",
     chain: [
       "Tiburon EKF (DVL + pressure + AHRS)",
       "Sub-250 g drone localization (optical flow + IMU + LiDAR)",
-      "FPGA sensor fusion (IMU + GPS on Zynq)",
       "Makara ESKF on recorded logs (IMU + DVL + depth)",
     ],
   },
