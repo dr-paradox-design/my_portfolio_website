@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Resume",
-  description: `Resume of ${profile.name}, B.Tech Electrical Engineering at NIT Rourkela (2027): embedded firmware, control and estimation, and chip design.`,
+  description: `Resume of ${profile.name}, B.Tech Electrical Engineering at NIT Rourkela (2027): semiconductor training, analog layout, PCB design and control systems.`,
   path: "/resume",
 });
 
@@ -18,8 +18,8 @@ const highlights = [
      sit on the same screen, so a claim here that the PDF doesn't make is visible
      side by side — which is exactly what happened with "Global podium". */
   { label: "Competition", value: "Finalist, SAUVC China 2026" },
-  { label: "Core skills", value: "Embedded firmware (C/C++), control systems, EKF sensor fusion, ROS2" },
-  { label: "Target roles", value: "Chip design, semiconductor fabrication, embedded systems engineering" },
+  { label: "Core skills", value: "Analog layout (SKY130), PCB design, embedded C/C++, Python, control systems" },
+  { label: "Target roles", value: "Semiconductor process, product and equipment engineering" },
 ];
 
 export default function Page() {

@@ -40,11 +40,11 @@ export const profile = {
    * and the `/resume` entry in the sitemap — all automatically, so the site
    * never links to a resume that isn't there.
    *
-   * The file itself is the robotics/controls version. Swastik keeps several
-   * tailored variants; this is the one that belongs on a public page, because
-   * it matches the work the site actually shows and, unlike the general
-   * variant, carries no date of birth. Replace the PDF in place to update it
-   * — the filename is deliberately generic so the URL never changes.
+   * The file is Swastik's semiconductor resume of 2026-12-29, with four
+   * corrections so it agrees with this site: his own controller board in
+   * place of Hrishikesh Acharyya's front-end results, "confirmed and
+   * measured" for the 135° fault, this site's address and his LinkedIn.
+   * Keep the filename when replacing it so the URL never changes.
    */
   resumePath: "/resume.pdf" as string | null,
 } as const;
