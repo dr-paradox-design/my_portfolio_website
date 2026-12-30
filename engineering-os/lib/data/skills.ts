@@ -90,7 +90,7 @@ export const skills: SkillCategory[] = [
         children: [
           { name: "Pynq Z2" },
           { name: "AMD Kria KR260", note: "Edge AI acceleration" },
-          { name: "Zynq-7000 (ZedBoard)", note: "Team GPS + IMU fusion project" },
+          { name: "Zynq-7000 (ZedBoard)", note: "Configuration and testing, team GPS + IMU project" },
         ],
       },
     ],
